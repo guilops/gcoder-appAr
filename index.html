@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="supabase-config.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -72,44 +73,58 @@
 </head>
 <body class="h-full min-h-screen flex flex-col bg-slate-50">
 
-<!-- ===== MODAL / TELA DE LOGIN DEMO ===== -->
-<div id="demo-login-modal" class="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-fadeInUp">
+<!-- ===== MODAL / TELA DE LOGIN & ACESSO ===== -->
+<div id="demo-login-modal" class="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col fade-up my-auto">
     <!-- Header do Login -->
-    <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-teal-800 p-6 text-white text-center relative">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-xs mb-3 shadow-inner">
+    <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-teal-800 p-5 text-white text-center relative">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs mb-2.5 shadow-inner">
         <i class="fa-solid fa-snowflake text-2xl text-white"></i>
       </div>
       <h2 class="text-xl font-extrabold tracking-tight">Ar no Preço Certo</h2>
-      <p class="text-xs text-brand-100 mt-1 font-medium">Ambiente de Demonstração Interativa</p>
-      
-      <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-bold">
-        <i class="fa-solid fa-flask"></i> VERSÃO DEMO
+      <p class="text-xs text-brand-100 mt-0.5 font-medium">Orçamentos profissionais por voz em segundos</p>
+
+      <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[11px] font-bold">
+        <i class="fa-solid fa-shield-halved text-emerald-300"></i> Acesso Único Seguro • Nuvem
       </div>
     </div>
 
-    <!-- Corpo com Instrução e Form -->
-    <div class="p-5 space-y-4">
-      <!-- Card com credenciais de teste -->
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5">
-        <p class="text-xs font-black text-amber-900 flex items-center gap-1.5">
-          <i class="fa-solid fa-key text-amber-600"></i> Credenciais de Acesso Demo:
+    <!-- Abas: Entrar Full vs Testar Demo -->
+    <div class="px-5 pt-4">
+      <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-2 gap-1">
+        <button type="button" id="login-tab-full" onclick="switchLoginTab('full')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-800 shadow-xs transition">
+          <i class="fa-solid fa-crown text-amber-500 mr-1"></i> Conta Full
+        </button>
+        <button type="button" id="login-tab-demo" onclick="switchLoginTab('demo')" class="py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition">
+          <i class="fa-solid fa-flask text-brand-600 mr-1"></i> Testar Demo
+        </button>
+      </div>
+    </div>
+
+    <!-- Corpo: Login Conta Full / Admin -->
+    <div id="login-panel-full" class="p-5 space-y-3.5">
+      <!-- Setup Inicial do Admin (visível só se banco conectado e sem admin) -->
+      <div id="admin-bootstrap-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+        <p class="text-xs font-black text-indigo-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> 1º Acesso do Dono (Configurar Admin)
         </p>
-        <div class="text-xs text-amber-800 space-y-0.5 font-mono">
-          <p>Usuário: <span class="font-bold bg-white/80 px-1.5 py-0.5 rounded border border-amber-200 text-slate-800">teste</span></p>
-          <p>Senha: <span class="font-bold bg-white/80 px-1.5 py-0.5 rounded border border-amber-200 text-slate-800">teste@123</span></p>
-        </div>
-        <p class="text-[11px] text-amber-700 leading-tight pt-1">
-          Utilize essas credenciais para testar todas as funcionalidades do aplicativo!
+        <p class="text-[11px] text-indigo-800 leading-snug">
+          Banco PostgreSQL conectado! Crie seu usuário e senha de administrador para liberar o Painel Admin.
         </p>
+        <input id="boot-fullname" type="text" placeholder="Seu nome (ex: Guilherme Lopes)" class="w-full text-xs bg-white border border-indigo-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-500">
+        <input id="boot-user" type="text" placeholder="Usuário admin (ex: guilherme)" class="w-full text-xs bg-white border border-indigo-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-500">
+        <input id="boot-pass" type="password" placeholder="Senha forte (mín. 6 caracteres)" class="w-full text-xs bg-white border border-indigo-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-500">
+        <button type="button" onclick="handleAdminBootstrap()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shadow-sm">
+          Criar Admin e Entrar
+        </button>
       </div>
 
-      <form onsubmit="handleDemoLogin(event)" class="space-y-3">
+      <form onsubmit="handleFullLogin(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Usuário</label>
           <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
             <i class="fa-solid fa-user text-slate-400 text-sm"></i>
-            <input id="login-user" type="text" autocomplete="username" placeholder="Digite 'teste'" class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-300">
+            <input id="full-login-user" type="text" autocomplete="username" placeholder="Seu usuário exclusivo" class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-300">
           </div>
         </div>
 
@@ -117,31 +132,70 @@
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Senha</label>
           <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
             <i class="fa-solid fa-lock text-slate-400 text-sm"></i>
-            <input id="login-pass" type="password" autocomplete="current-password" placeholder="Digite 'teste@123'" class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-300">
+            <input id="full-login-pass" type="password" autocomplete="current-password" placeholder="Sua senha" class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-300">
+            <button type="button" onclick="togglePasswordVisibility('full-login-pass', this)" class="text-slate-400 hover:text-slate-600 text-xs px-1" aria-label="Mostrar senha">
+              <i class="fa-solid fa-eye"></i>
+            </button>
           </div>
         </div>
 
-        <div id="login-error-msg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center">
-          Usuário ou senha incorretos! Use <b>teste</b> e <b>teste@123</b>.
+        <div id="full-login-error" class="hidden text-xs text-rose-700 font-semibold bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1">
+          <p id="full-login-error-text"></p>
         </div>
 
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="autoPreencherLogin()" class="flex-1 py-2.5 px-3 rounded-xl border border-brand-200 text-brand-700 bg-brand-50/50 hover:bg-brand-50 text-xs font-bold transition">
-            Auto-preencher
+        <button type="submit" id="full-login-btn" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-md shadow-brand-600/30 transition active:scale-95 flex items-center justify-center gap-2">
+          <span>Entrar na Minha Conta</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-[11px] text-slate-600 flex items-start gap-2">
+        <i class="fa-solid fa-lock text-brand-600 mt-0.5 shrink-0"></i>
+        <span>Por segurança, cada licença funciona em <strong>1 aparelho conectado por vez</strong>. Para trocar de celular ou navegador, clique em <em>Sair</em> antes.</span>
+      </div>
+    </div>
+
+    <!-- Corpo: Modo Demo -->
+    <div id="login-panel-demo" class="hidden p-5 space-y-3.5">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5">
+        <p class="text-xs font-black text-amber-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-flask text-amber-600"></i> Ambiente de Teste Interativo
+        </p>
+        <p class="text-[11px] text-amber-800 leading-relaxed">
+          Teste o reconhecimento de voz e o preenchimento completo! Na versão demo, <strong>os resultados exibidos, cards e o PDF são 100% ilustrativos (mockados)</strong>.
+        </p>
+        <div class="text-[11px] text-amber-800 font-mono pt-1">
+          <span>Usuário: <b class="bg-white/80 px-1.5 py-0.5 rounded border border-amber-200">teste</b></span>
+          <span class="ml-2">Senha: <b class="bg-white/80 px-1.5 py-0.5 rounded border border-amber-200">teste@123</b></span>
+        </div>
+      </div>
+
+      <form onsubmit="handleDemoLogin(event)" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="login-user" type="text" autocomplete="username" placeholder="Usuário: teste" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="Senha: teste@123" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
+        </div>
+        <div id="login-error-msg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl p-2 text-center">
+          Use <b>teste</b> e <b>teste@123</b> para entrar na demo.
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="enterDemoInstant()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+            Entrar Rápido na Demo
           </button>
-          <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-md shadow-brand-600/30 transition active:scale-95 flex items-center justify-center gap-1.5">
-            Entrar na Demo <i class="fa-solid fa-arrow-right text-xs"></i>
+          <button type="submit" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition">
+            Validar
           </button>
         </div>
       </form>
+    </div>
 
-      <!-- Chamada para liberar Full -->
-      <div class="border-t border-slate-100 pt-3 text-center">
-        <p class="text-[11px] text-slate-500 mb-1">Deseja seu acesso completo e ilimitado?</p>
-        <button type="button" onclick="openViewFromLogin('licenca')" class="text-xs font-bold text-amber-600 hover:text-amber-700 inline-flex items-center gap-1">
-          <i class="fa-solid fa-crown text-amber-500"></i> Adquira a Licença Full por R$ 19,90 via Pix
-        </button>
-      </div>
+    <!-- Rodapé do Login: Oferta Vitalícia R$ 29,90 -->
+    <div class="px-5 pb-5 pt-3 border-t border-slate-100 text-center bg-gradient-to-b from-white to-amber-50/50">
+      <p class="text-[11px] text-slate-500 mb-1.5">Ainda não tem acesso liberado?</p>
+      <button type="button" onclick="openViewFromLogin('licenca')" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+        <i class="fa-solid fa-crown text-amber-100"></i>
+        <span>Acesso Vitalício por R$ 29,90 (Pagamento Único)</span>
+      </button>
     </div>
   </div>
 </div>
@@ -153,29 +207,41 @@
   <div id="demo-top-bar" class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 text-white px-3 py-1.5 text-[11px] font-bold flex items-center justify-between shadow-xs sticky top-0 z-40">
     <div class="flex items-center gap-1.5 truncate">
       <i class="fa-solid fa-flask text-amber-200"></i>
-      <span class="truncate">Modo Demonstração (PDF Mockado)</span>
+      <span class="truncate">Modo Demo (Resultados Mockados)</span>
     </div>
     <button onclick="openView('licenca')" class="bg-white text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs hover:bg-amber-50 active:scale-95 transition shrink-0 flex items-center gap-1">
-      <i class="fa-solid fa-crown text-amber-600"></i> Liberar Full R$ 19,90
+      <i class="fa-solid fa-crown text-amber-600"></i> Vitalício R$ 29,90
     </button>
   </div>
 
   <!-- ===== HEADER ===== -->
-  <header class="bg-white px-4 pt-4 pb-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-100 shadow-sm">
-    <button onclick="openView('orcamentos')" class="flex items-center gap-2 cursor-pointer">
-      <div class="bg-brand-600 text-white p-2 rounded-xl shadow flex items-center justify-center">
+  <header class="bg-white px-4 pt-3.5 pb-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-100 shadow-sm">
+    <button onclick="openView('orcamentos')" class="flex items-center gap-2 cursor-pointer min-w-0">
+      <div class="bg-brand-600 text-white p-2 rounded-xl shadow flex items-center justify-center shrink-0">
         <i class="fa-solid fa-snowflake text-base"></i>
       </div>
-      <span class="text-base font-extrabold text-brand-600 leading-none">Ar no Preço Certo</span>
-    </button>
-    <!-- Botão Menu Hambúrguer com Avatar -->
-    <button onclick="toggleSideMenu()" class="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 px-2.5 py-1.5 rounded-2xl transition active:scale-95 shadow-xs" aria-label="Abrir menu">
-      <div id="avatar-circle" class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs border border-brand-100 overflow-hidden shadow-xs">
-        <span id="avatar-initials">AR</span>
-        <img id="avatar-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
+      <div class="text-left min-w-0">
+        <span class="text-base font-extrabold text-brand-600 leading-none block truncate">Ar no Preço Certo</span>
+        <span id="header-license-badge" class="hidden text-[10px] font-bold text-emerald-600 inline-flex items-center gap-1 mt-0.5">
+          <i class="fa-solid fa-circle-check text-[9px]"></i> Licença Vitalícia Ativa
+        </span>
       </div>
-      <i class="fa-solid fa-bars text-slate-700 text-sm ml-0.5"></i>
     </button>
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Botão rápido Painel Admin (somente Dono) -->
+      <button id="header-admin-btn" onclick="openView('admin')" class="hidden bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs flex items-center gap-1.5 transition active:scale-95">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+        <span>Admin</span>
+      </button>
+      <!-- Botão Menu Hambúrguer com Avatar -->
+      <button onclick="toggleSideMenu()" class="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 px-2.5 py-1.5 rounded-2xl transition active:scale-95 shadow-xs" aria-label="Abrir menu">
+        <div id="avatar-circle" class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs border border-brand-100 overflow-hidden shadow-xs">
+          <span id="avatar-initials">AR</span>
+          <img id="avatar-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
+        </div>
+        <i class="fa-solid fa-bars text-slate-700 text-sm ml-0.5"></i>
+      </button>
+    </div>
   </header>
 
   <!-- ===== DRAWER / SIDE MENU HAMBÚRGUER ===== -->
@@ -183,17 +249,18 @@
     <div id="side-menu-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-out" onclick="event.stopPropagation()">
       <!-- Menu Header com Perfil -->
       <div class="p-5 bg-gradient-to-br from-brand-700 to-brand-800 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div id="drawer-avatar-circle" class="w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/20 flex items-center justify-center overflow-hidden font-extrabold text-base shadow-inner">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="drawer-avatar-circle" class="w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/20 flex items-center justify-center overflow-hidden font-extrabold text-base shadow-inner shrink-0">
             <span id="drawer-avatar-initials">AR</span>
             <img id="drawer-avatar-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
           </div>
           <div class="min-w-0">
             <p id="drawer-user-name" class="font-extrabold text-sm truncate">Técnico</p>
             <p id="drawer-user-company" class="text-xs text-brand-100 truncate">Ar no Preço Certo</p>
+            <span id="drawer-role-pill" class="inline-block mt-1 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/15 text-amber-200">Modo Demo</span>
           </div>
         </div>
-        <button onclick="toggleSideMenu()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+        <button onclick="toggleSideMenu()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition shrink-0">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
@@ -201,6 +268,18 @@
       <!-- Opções do Menu -->
       <div class="p-4 flex-1 overflow-y-auto space-y-2 text-slate-700 hide-scrollbar">
         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-1">Menu Principal</p>
+
+        <!-- Opção exclusiva Admin: Painel do Dono -->
+        <button id="drawer-admin-btn" onclick="toggleSideMenu(); openView('admin');" class="hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="text-left flex-1">
+            <p class="font-bold text-white text-sm">Painel Admin (Dono)</p>
+            <p class="text-[11px] text-slate-300">Aprovar Pix, usuários e sessões</p>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </button>
 
         <!-- Opção: Dados Cadastrais (Meus dados + CNPJ) -->
         <button onclick="toggleSideMenu(); openView('meus-dados');" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-semibold text-sm transition">
@@ -250,26 +329,29 @@
           <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
         </button>
 
-        <!-- Opção: Adquirir Licença Full -->
-        <button onclick="toggleSideMenu(); openView('licenca');" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-amber-50/70 hover:bg-amber-100/70 text-amber-900 border border-amber-200/70 font-semibold text-sm transition">
+        <!-- Opção: Adquirir Licença Full (SEM PREÇO no menu hambúrguer) -->
+        <button id="drawer-licenca-btn" onclick="toggleSideMenu(); openView('licenca');" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-amber-50/70 hover:bg-amber-100/70 text-amber-900 border border-amber-200/70 font-semibold text-sm transition">
           <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
             <i class="fa-solid fa-crown text-sm"></i>
           </div>
           <div class="text-left flex-1">
-            <p class="font-bold text-amber-950 text-sm flex items-center gap-1.5">Liberar Acesso Completo <span class="bg-amber-200 text-amber-800 text-[9px] px-1.5 py-0.2 rounded font-extrabold uppercase">R$ 19,90</span></p>
-            <p class="text-[11px] text-amber-700">Ativação instantânea via Pix</p>
+            <p class="font-bold text-amber-950 text-sm flex items-center gap-1.5">
+              Liberar Acesso Completo
+              <span class="bg-amber-200 text-amber-900 text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase">Vitalício</span>
+            </p>
+            <p class="text-[11px] text-amber-700">Acesso vitalício sem mensalidade</p>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-amber-400"></i>
         </button>
 
         <!-- Opção: Sair / Trocar Usuário -->
-        <button onclick="toggleSideMenu(); logoutDemo();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-semibold text-sm transition">
+        <button onclick="toggleSideMenu(); logoutUser();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-semibold text-sm transition">
           <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-right-from-bracket"></i>
           </div>
           <div class="text-left flex-1">
-            <p class="font-bold text-slate-700 text-sm">Sair da Demo</p>
-            <p class="text-[11px] text-slate-400">Voltar à tela de login</p>
+            <p id="drawer-logout-title" class="font-bold text-slate-700 text-sm">Sair da Conta</p>
+            <p class="text-[11px] text-slate-400">Encerrar sessão neste aparelho</p>
           </div>
         </button>
 
@@ -573,99 +655,274 @@
       </button>
     </div>
 
-    <!-- ===== VIEW: ADQUIRIR LICENÇA FULL ===== -->
+    <!-- ===== VIEW: ADQUIRIR LICENÇA FULL (ACESSO VITALÍCIO R$ 29,90) ===== -->
     <div id="view-licenca" class="hidden p-4 space-y-4 fade-up">
       <div class="flex items-center gap-3">
         <button onclick="goBack()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-slate-600">
           <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
         <div>
-          <h2 class="text-lg font-extrabold text-slate-800">Liberar Acesso Completo</h2>
-          <p class="text-xs text-slate-500">Desbloqueie PDF real, WhatsApp ilimitado e sem marca d'água</p>
+          <h2 class="text-lg font-extrabold text-slate-800">Acesso Vitalício Completo</h2>
+          <p class="text-xs text-slate-500">Pague uma única vez • Sem mensalidades • Seu para sempre</p>
         </div>
       </div>
 
-      <!-- Banner de Destaque -->
+      <!-- Banner de Destaque Vitalício -->
       <div class="bg-gradient-to-br from-amber-500 via-amber-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
         <div class="relative z-10 space-y-3">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-black uppercase tracking-wider backdrop-blur-xs">
-            <i class="fa-solid fa-crown text-amber-200"></i> Licença Vitalícia
+            <i class="fa-solid fa-infinity text-amber-200"></i> ACESSO VITALÍCIO • SEM MENSALIDADE
           </div>
-          <h3 class="text-2xl font-black leading-tight">Deixe de perder serviços por passar orçamento amador</h3>
+          <h3 class="text-2xl font-black leading-tight">Feche mais serviços com orçamentos profissionais</h3>
           <p class="text-xs text-amber-50 leading-relaxed">
-            Tenha seu próprio usuário e senha com acesso completo. Crie orçamentos em segundos por voz, gere PDFs timbrados impecáveis com sua logo e envie pelo WhatsApp.
+            Pague apenas <strong>R$ 29,90 uma única vez</strong> e tenha acesso vitalício com seu próprio usuário e senha: PDF timbrado real, sua logo, CNPJ, reconhecimento de voz ilimitado, envio direto no WhatsApp e nuvem!
           </p>
-          <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-xs text-amber-200 font-semibold">Valor promocional:</span>
-            <span class="text-3xl font-black text-white">R$ 19,90</span>
-            <span class="text-xs text-amber-200">/ pagamento único</span>
+          <div class="pt-2 flex flex-wrap items-baseline gap-2">
+            <span class="text-xs text-amber-100 font-semibold">Pagamento único:</span>
+            <span class="text-3xl font-black text-white">R$ 29,90</span>
+            <span class="bg-emerald-400/25 border border-emerald-200/40 text-emerald-50 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Acesso Vitalício</span>
           </div>
         </div>
       </div>
 
       <!-- Comparativo Demo vs Full -->
       <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
-        <p class="text-xs font-black uppercase tracking-wider text-slate-400">O que você ganha com o Acesso Completo:</p>
+        <p class="text-xs font-black uppercase tracking-wider text-slate-400">Incluso para sempre no Acesso Vitalício:</p>
         <ul class="space-y-2.5 text-xs text-slate-700 font-medium">
           <li class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-500 text-sm shrink-0"></i>
-            <span><strong>PDF 100% real</strong> com seus itens, clientes e cálculo real sem marcas d'água de teste</span>
+            <span><strong>Acesso Vitalício</strong> — sem assinatura, sem renovação, pague 1 vez só</span>
           </li>
           <li class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-500 text-sm shrink-0"></i>
-            <span><strong>Sua logomarca & dados cadastrais</strong> (CNPJ, telefone, chave Pix própria no cabeçalho)</span>
+            <span><strong>PDF 100% real</strong> com seus itens, valores e clientes sem marca d'água</span>
           </li>
           <li class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-500 text-sm shrink-0"></i>
-            <span><strong>Reconhecimento de voz inteligente</strong> para falar e o orçamento montar sozinho</span>
+            <span><strong>Sua logomarca, CNPJ/CPF e chave Pix</strong> no cabeçalho e no PDF</span>
           </li>
           <li class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-500 text-sm shrink-0"></i>
-            <span><strong>Envio direto no WhatsApp</strong> formatado com 1 clique</span>
+            <span><strong>Orçamentos por voz</strong> e envio formatado direto no WhatsApp do cliente</span>
           </li>
           <li class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-500 text-sm shrink-0"></i>
-            <span><strong>Seu login e senha exclusivos</strong> para acessar de qualquer celular ou computador</span>
+            <span><strong>Salvo na nuvem</strong> com seu login exclusivo e proteção anti-compartilhamento</span>
           </li>
         </ul>
       </div>
 
-      <!-- Pagamento via Pix -->
-      <div class="bg-emerald-50/70 border border-emerald-200 rounded-3xl p-5 space-y-4">
+      <!-- Passo 1: Gerar Código Automatizado & Pix -->
+      <div class="bg-emerald-50/80 border border-emerald-200 rounded-3xl p-5 space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
             <i class="fa-solid fa-qrcode"></i>
           </div>
           <div>
-            <p class="font-extrabold text-slate-800 text-sm">Pague via Pix para ativação imediata</p>
-            <p class="text-xs text-emerald-700">Valor fixo: <strong>R$ 19,90</strong></p>
+            <p class="font-extrabold text-slate-800 text-sm">Ativação Automática via Pix</p>
+            <p class="text-xs text-emerald-700">Valor único vitalício: <strong>R$ 29,90</strong></p>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chave Pix (E-mail):</p>
+        <!-- Dados Pix Oficiais -->
+        <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chave Pix (CPF):</span>
+            <span class="text-[11px] font-bold text-emerald-700">Guilherme Lopes</span>
+          </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <span id="pix-chave-valor" class="text-xs sm:text-sm font-black text-slate-800 select-all font-mono break-all leading-snug">guilherme.glsantos@gmail.com</span>
-            <button onclick="copiarPixChave()" class="w-full sm:w-auto shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition active:scale-95 shadow-xs">
-              <i class="fa-solid fa-copy"></i> Copiar Chave
+            <div>
+              <span id="pix-chave-valor" class="text-sm font-black text-slate-800 select-all font-mono">422.989.438-42</span>
+              <p class="text-[11px] text-slate-500 font-medium">Favorecido: <strong>Guilherme Lopes</strong></p>
+            </div>
+            <button type="button" onclick="copiarPixChave()" class="w-full sm:w-auto shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition active:scale-95 shadow-xs">
+              <i class="fa-solid fa-copy"></i> Copiar CPF
             </button>
           </div>
         </div>
 
-        <div class="bg-white/80 rounded-2xl p-3.5 border border-emerald-100 text-xs text-slate-600 space-y-2 leading-relaxed">
-          <p class="font-bold text-slate-800 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-info text-emerald-600"></i> Como recebo meu acesso?
+        <!-- Formulário de Pedido de Código -->
+        <div id="activation-step-form" class="bg-white rounded-2xl p-4 border border-emerald-100 space-y-3">
+          <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black inline-flex items-center justify-center">1</span>
+            Gere seu código de ativação
           </p>
-          <p>
-            1. Faça a transferência Pix de <strong>R$ 19,90</strong> para a chave acima.<br>
-            2. Clique no botão verde abaixo e mande o comprovante no WhatsApp.<br>
-            3. Em poucos minutos você recebe seu <strong>usuário e senha Full</strong>!
-          </p>
+          <div class="space-y-2">
+            <input id="act-name" type="text" placeholder="Seu nome completo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
+            <input id="act-phone" type="tel" oninput="maskPhone(this)" placeholder="Seu WhatsApp com DDD (ex: (11) 99999-9999)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
+            <input id="act-username" type="text" placeholder="Usuário desejado (opcional, ex: joao.clima)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
+          </div>
+          <button type="button" onclick="createActivationRequest()" id="btn-gen-act" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Gerar Código e Pix Copia e Cola
+          </button>
         </div>
 
-        <button onclick="enviarComprovantePix()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition active:scale-95">
-          <i class="fa-brands fa-whatsapp text-lg"></i> Já fiz o Pix! Enviar comprovante
+        <!-- Passo 2: Código Gerado + Pix Copia e Cola + Acompanhamento ao Vivo -->
+        <div id="activation-step-pending" class="hidden bg-white rounded-2xl p-4 border border-emerald-200 space-y-3 fade-up">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Seu Código de Ativação</p>
+              <p id="act-code-display" class="text-xl font-black text-brand-700 font-mono tracking-wider">AR-00000</p>
+            </div>
+            <span id="act-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
+              Aguardando Pix
+            </span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-center">
+            <p class="text-[11px] font-bold text-slate-700">Pix Copia e Cola (R$ 29,90 • Guilherme Lopes)</p>
+            <img id="act-qr-img" src="" alt="QR Code Pix" class="w-36 h-36 mx-auto rounded-xl border border-slate-200 bg-white p-1 hidden">
+            <button type="button" onclick="copiarPixCopiaCola()" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-copy"></i> Copiar Pix Copia e Cola (R$ 29,90)
+            </button>
+          </div>
+
+          <button type="button" onclick="enviarComprovantePix()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="fa-brands fa-whatsapp text-base"></i> Enviar Comprovante + Código no WhatsApp
+          </button>
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="checkActivationStatusNow()" class="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1">
+              <i class="fa-solid fa-rotate"></i> Verificar liberação agora
+            </button>
+            <button type="button" onclick="resetActivationFlow()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">
+              Novo pedido
+            </button>
+          </div>
+        </div>
+
+        <!-- Passo 3: Credenciais Liberadas Automaticamente! -->
+        <div id="activation-step-approved" class="hidden bg-emerald-600 text-white rounded-2xl p-4 space-y-3 shadow-lg fade-up">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-2xl text-emerald-200"></i>
+            <div>
+              <p class="font-black text-sm">Acesso Vitalício Liberado!</p>
+              <p class="text-[11px] text-emerald-100">Guarde seu usuário e senha exclusivos abaixo:</p>
+            </div>
+          </div>
+          <div class="bg-white/15 rounded-xl p-3 font-mono text-xs space-y-1">
+            <p>Usuário: <strong id="act-issued-user" class="select-all"></strong></p>
+            <p>Senha: <strong id="act-issued-pass" class="select-all"></strong></p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="copiarCredenciaisLiberadas()" class="flex-1 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-copy mr-1"></i> Copiar
+            </button>
+            <button type="button" onclick="entrarComCredenciaisLiberadas()" class="flex-1 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-extrabold transition shadow-sm">
+              Entrar Agora <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Consulta de Código em Outro Navegador -->
+        <div class="bg-white/80 rounded-2xl p-3.5 border border-emerald-100 space-y-2">
+          <p class="text-[11px] font-bold text-slate-700">Já gerou um código antes? Consulte aqui:</p>
+          <div class="flex gap-1.5">
+            <input id="lookup-code" type="text" placeholder="Código (AR-...)" class="w-28 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono uppercase outline-none">
+            <input id="lookup-phone" type="tel" oninput="maskPhone(this)" placeholder="Seu WhatsApp" class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs outline-none">
+            <button type="button" onclick="lookupActivationCode()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold shrink-0">
+              Buscar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== VIEW: PAINEL ADMIN (EXCLUSIVO DONO) ===== -->
+    <div id="view-admin" class="hidden p-4 space-y-4 fade-up">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="openView('orcamentos')" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-slate-600">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+          </button>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              Painel Admin <span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-black uppercase">PostgreSQL</span>
+            </h2>
+            <p class="text-xs text-slate-500">Gerencie acessos vitalícios, pedidos Pix e sessões</p>
+          </div>
+        </div>
+        <button onclick="loadAdminDashboard()" class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs hover:bg-slate-800 transition" title="Atualizar">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5">
+          <p class="text-[11px] text-slate-400 font-semibold">Clientes Full</p>
+          <p id="adm-kpi-users" class="text-xl font-black text-slate-800">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5">
+          <p class="text-[11px] text-slate-400 font-semibold">Conectados Agora</p>
+          <p id="adm-kpi-online" class="text-xl font-black text-emerald-600">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5">
+          <p class="text-[11px] text-slate-400 font-semibold">Pedidos Pendentes</p>
+          <p id="adm-kpi-pending" class="text-xl font-black text-amber-600">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5">
+          <p class="text-[11px] text-slate-400 font-semibold">Receita Estimada</p>
+          <p id="adm-kpi-rev" class="text-xl font-black text-brand-600">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="bg-slate-200/80 rounded-2xl p-1 grid grid-cols-3 gap-1">
+        <button onclick="switchAdminTab('requests')" id="adm-tab-requests" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-800 shadow-xs transition">
+          Pedidos Pix
+        </button>
+        <button onclick="switchAdminTab('users')" id="adm-tab-users" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">
+          Usuários
+        </button>
+        <button onclick="switchAdminTab('create')" id="adm-tab-create" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">
+          + Criar
+        </button>
+      </div>
+
+      <!-- Caixa de Credenciais Recém-Criadas -->
+      <div id="adm-created-box" class="hidden bg-emerald-600 text-white rounded-2xl p-4 space-y-2.5 shadow-lg fade-up">
+        <div class="flex items-center justify-between">
+          <p class="font-black text-sm flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Acesso Gerado com Sucesso!</p>
+          <button onclick="document.getElementById('adm-created-box').classList.add('hidden')" class="text-white/80 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="bg-white/15 rounded-xl p-3 font-mono text-xs space-y-1">
+          <p>Cliente: <strong id="adm-new-name"></strong></p>
+          <p>Usuário: <strong id="adm-new-user" class="select-all"></strong></p>
+          <p>Senha: <strong id="adm-new-pass" class="select-all"></strong></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="copyAdminGeneratedCreds()" class="flex-1 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">
+            <i class="fa-solid fa-copy mr-1"></i> Copiar Acesso
+          </button>
+          <a id="adm-new-wa-link" href="#" target="_blank" class="flex-1 py-2 rounded-xl bg-white text-emerald-700 text-xs font-extrabold text-center">
+            <i class="fa-brands fa-whatsapp mr-1"></i> Enviar p/ Cliente
+          </a>
+        </div>
+      </div>
+
+      <!-- Tab: Pedidos Pix -->
+      <div id="adm-panel-requests" class="space-y-2.5"></div>
+
+      <!-- Tab: Usuários & Sessões -->
+      <div id="adm-panel-users" class="hidden space-y-3">
+        <input id="adm-user-search" type="text" oninput="renderAdminUsers()" placeholder="Buscar por nome, usuário ou telefone..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-brand-500">
+        <div id="adm-users-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tab: Criar Usuário Manualmente -->
+      <div id="adm-panel-create" class="hidden bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+        <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Criar Usuário Vitalício Manual</p>
+        <input id="adm-c-name" type="text" placeholder="Nome completo do cliente *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
+        <input id="adm-c-phone" type="tel" oninput="maskPhone(this)" placeholder="WhatsApp com DDD" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
+        <input id="adm-c-user" type="text" placeholder="Usuário (deixe vazio p/ gerar automático)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
+        <div class="flex gap-2">
+          <input id="adm-c-pass" type="text" placeholder="Senha (vazio = gera forte)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
+          <button type="button" onclick="fillRandomAdminPassword()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Gerar</button>
+        </div>
+        <button type="button" onclick="adminCreateUser()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition">
+          <i class="fa-solid fa-user-plus mr-1"></i> Criar Usuário Vitalício
         </button>
       </div>
     </div>
@@ -733,6 +990,7 @@
             <i class="fa-solid fa-circle-question mr-0.5"></i> Dicas de voz
           </button>
         </div>
+        <div id="voice-live-preview" class="hidden bg-white/90 border border-brand-200/80 rounded-xl px-3 py-2 text-[11px] text-slate-700 leading-relaxed max-h-20 overflow-y-auto"></div>
       </div>
 
       <!-- Dicas de comando por voz colapsáveis -->
@@ -859,6 +1117,12 @@
 
     <!-- Preview -->
     <div class="overflow-y-auto flex-1 p-5 space-y-4 hide-scrollbar">
+      <!-- Aviso de Dados Ilustrativos no Modo Demo -->
+      <div id="result-demo-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-900 rounded-xl px-3 py-2 text-[11px] font-extrabold flex items-center gap-2">
+        <i class="fa-solid fa-flask text-amber-600"></i>
+        <span>MODO DEMO: Exibição 100% ilustrativa (seus dados reais não aparecem aqui).</span>
+      </div>
+
       <!-- Técnico -->
       <div class="bg-slate-50 rounded-2xl p-4 flex items-center gap-3">
         <div id="result-logo-wrap" class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center overflow-hidden shrink-0">
@@ -909,19 +1173,19 @@
         </div>
       </div>
 
-      <!-- Chamada de Acesso Completo no Modal de Resultado -->
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+      <!-- Chamada de Acesso Completo no Modal de Resultado (oculta na versão Full) -->
+      <div id="result-demo-upsell" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-amber-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-crown text-amber-500"></i> Desbloquear PDF Real
+            <i class="fa-solid fa-crown text-amber-500"></i> Desbloquear Orçamento Real
           </span>
-          <span class="text-[10px] bg-amber-200 text-amber-900 font-extrabold px-1.5 py-0.5 rounded">R$ 19,90</span>
+          <span class="text-[10px] bg-amber-200 text-amber-900 font-extrabold px-2 py-0.5 rounded">R$ 29,90 • Vitalício</span>
         </div>
         <p class="text-[11px] text-amber-800 leading-tight">
-          Nesta demo, o PDF gerado possui dados e valores fixos de demonstração. Libere agora o acesso com PDF 100% real com sua logo e dados!
+          Na versão demo, todos os valores, itens e PDF gerados são fictícios para teste. Libere seu <strong>Acesso Vitalício</strong> por apenas <strong>R$ 29,90</strong> (pagamento único) para gerar orçamentos reais!
         </p>
-        <button onclick="closeResultModal(); openView('licenca');" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition active:scale-95 flex items-center justify-center gap-1.5 shadow-xs">
-          <i class="fa-solid fa-qrcode"></i> Fazer Pix e Liberar Licença Full
+        <button onclick="closeResultModal(); openView('licenca');" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition active:scale-95 flex items-center justify-center gap-1.5 shadow-xs">
+          <i class="fa-solid fa-qrcode"></i> Liberar Acesso Vitalício (R$ 29,90)
         </button>
       </div>
 
@@ -961,18 +1225,250 @@
 <script>
 'use strict';
 
+// ===================== CONSTANTS & PIX =====================
+const PIX_CPF_KEY = '42298943842';
+const PIX_CPF_FORMATTED = '422.989.438-42';
+const PIX_BENEFICIARY = 'Guilherme Lopes';
+const LIFETIME_PRICE = 29.90;
+
+const MOCK_QUOTE_DATA = Object.freeze({
+  tecnicoNome: 'ClimaTech Demonstração',
+  tecnicoInfo: 'CNPJ: 00.000.000/0001-99 · (11) 99999-9999 · São Paulo - SP',
+  clienteNome: 'Cliente Exemplo (Modo Demo)',
+  clienteTelefone: '(11) 99999-0000',
+  clienteEndereco: 'Av. Paulista, 1000 - São Paulo - SP',
+  aparelho: 'Instalação Split 12.000 BTUs [EXEMPLO DEMO]',
+  itens: [
+    { desc: '[EXEMPLO DEMO] Instalação Padrão Split 9.000 a 12.000 BTUs', val: 450.00 },
+    { desc: '[EXEMPLO DEMO] Tubulação de cobre e isolamento até 3 metros', val: 180.00 },
+    { desc: '[EXEMPLO DEMO] Carga de fluido e teste de estanqueidade', val: 120.00 }
+  ],
+  total: 750.00
+});
+
 // ===================== STATE =====================
-let isDemoAuthenticated = false;
+let authMode = 'none'; // 'none' | 'demo' | 'full' | 'admin'
+let currentUser = null;
+let authToken = '';
+let serverConfig = { dbConfigured: false, dbConnected: false, needsAdminSetup: false, ownerWhatsapp: '' };
 let orcamentos = [];
 let perfil = {};
 let pagamento = {};
+let servicos = [];
 let currentFilter = 'todos';
 let currentSubTab = 'orcamentos';
 let currentView = 'orcamentos';
 let previousView = 'orcamentos';
-let currentOrcamento = null; // used in result modal
+let currentOrcamento = null;
 let parcelasCount = 12;
 let pixTipoSel = 'cpf';
+let heartbeatTimer = null;
+let workspaceSyncTimer = null;
+let activationPollTimer = null;
+let activeActivationRequest = null;
+let adminRequestsCache = [];
+let adminUsersCache = [];
+let lastAdminCreds = null;
+
+// ===================== DEVICE ID & API CLIENT =====================
+function getDeviceId() {
+  let id = localStorage.getItem('ar_device_id');
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('ar_device_id', id);
+  }
+  return id;
+}
+
+function getDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  const os = /iPhone|iPad|iPod/i.test(ua) ? 'iPhone/iOS'
+    : /Android/i.test(ua) ? 'Android'
+    : /Windows/i.test(ua) ? 'Windows'
+    : /Mac/i.test(ua) ? 'Mac' : 'Dispositivo';
+  const browser = /CriOS|Chrome/i.test(ua) && !/Edg/i.test(ua) ? 'Chrome'
+    : /Safari/i.test(ua) && !/Chrome/i.test(ua) ? 'Safari'
+    : /Edg/i.test(ua) ? 'Edge'
+    : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : 'Navegador';
+  const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  return `${os} • ${browser}${isStandalone ? ' (App)' : ''}`;
+}
+
+function isFullMode() {
+  return authMode === 'full' || authMode === 'admin';
+}
+
+function getSupabaseConfig() {
+  const cfg = (typeof window !== 'undefined' && window.AR_SUPABASE_CONFIG) || {};
+  const url = String(cfg.url || '')
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+  const anonKey = String(cfg.anonKey || '').trim();
+  const ownerWhatsapp = String(cfg.ownerWhatsapp || '').replace(/\D/g, '');
+  return { enabled: Boolean(url && anonKey), url, anonKey, ownerWhatsapp };
+}
+
+async function callSupabaseRpc(rpcName, params = {}) {
+  const cfg = getSupabaseConfig();
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': cfg.anonKey
+  };
+  if (!cfg.anonKey.startsWith('sb_')) {
+    headers['Authorization'] = 'Bearer ' + cfg.anonKey;
+  }
+  const resp = await fetch(`${cfg.url}/rest/v1/rpc/${rpcName}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(params)
+  });
+  let data = {};
+  try { data = await resp.json(); } catch {}
+  if (!resp.ok || data.ok === false) {
+    const err = new Error(data.message || 'Erro ao comunicar com o banco Supabase.');
+    err.status = data.status || resp.status || 500;
+    err.code = data.error || '';
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+async function apiViaSupabase(url, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  let body = {};
+  if (options.body) {
+    try { body = JSON.parse(options.body); } catch {}
+  }
+
+  const [pathOnly, queryStr] = String(url).split('?');
+  const qs = new URLSearchParams(queryStr || '');
+
+  if (pathOnly === '/api/health') return callSupabaseRpc('ar_health', {});
+  if (pathOnly === '/api/admin/bootstrap' && method === 'POST') {
+    return callSupabaseRpc('ar_admin_bootstrap', {
+      p_username: body.username || '',
+      p_password: body.password || '',
+      p_full_name: body.fullName || 'Guilherme Lopes',
+      p_device_id: body.deviceId || '',
+      p_device_label: body.deviceLabel || 'Navegador'
+    });
+  }
+  if (pathOnly === '/api/auth/login' && method === 'POST') {
+    return callSupabaseRpc('ar_login', {
+      p_username: body.username || '',
+      p_password: body.password || '',
+      p_device_id: body.deviceId || '',
+      p_device_label: body.deviceLabel || 'Navegador'
+    });
+  }
+  if (pathOnly === '/api/auth/me') return callSupabaseRpc('ar_me', { p_token: authToken });
+  if (pathOnly === '/api/auth/heartbeat' && method === 'POST') return callSupabaseRpc('ar_heartbeat', { p_token: authToken });
+  if (pathOnly === '/api/auth/logout' && method === 'POST') return callSupabaseRpc('ar_logout', { p_token: authToken });
+  if (pathOnly === '/api/workspace' && method === 'GET') return callSupabaseRpc('ar_get_workspace', { p_token: authToken });
+  if (pathOnly === '/api/workspace' && method === 'PUT') {
+    return callSupabaseRpc('ar_save_workspace', {
+      p_token: authToken,
+      p_perfil: body.perfil || {},
+      p_pagamento: body.pagamento || {},
+      p_servicos: body.servicos || [],
+      p_orcamentos: body.orcamentos || []
+    });
+  }
+  if (pathOnly === '/api/activation-requests' && method === 'POST') {
+    return callSupabaseRpc('ar_create_activation_request', {
+      p_customer_name: body.customerName || '',
+      p_customer_phone: body.customerPhone || '',
+      p_desired_username: body.desiredUsername || ''
+    });
+  }
+
+  let m = pathOnly.match(/^\/api\/activation-requests\/([^/]+)\/status$/);
+  if (m) {
+    return callSupabaseRpc('ar_check_activation_status', {
+      p_code: decodeURIComponent(m[1]),
+      p_claim_secret: qs.get('claimSecret') || '',
+      p_phone: qs.get('phone') || ''
+    });
+  }
+
+  if (pathOnly === '/api/admin/overview') return callSupabaseRpc('ar_admin_overview', { p_token: authToken });
+  if (pathOnly === '/api/admin/requests') return callSupabaseRpc('ar_admin_requests', { p_token: authToken });
+
+  m = pathOnly.match(/^\/api\/admin\/requests\/(\d+)\/approve$/);
+  if (m && method === 'POST') {
+    return callSupabaseRpc('ar_admin_approve_request', {
+      p_token: authToken,
+      p_req_id: parseInt(m[1], 10),
+      p_username: body.username || '',
+      p_password: body.password || ''
+    });
+  }
+
+  m = pathOnly.match(/^\/api\/admin\/requests\/(\d+)\/reject$/);
+  if (m && method === 'POST') {
+    return callSupabaseRpc('ar_admin_reject_request', {
+      p_token: authToken,
+      p_req_id: parseInt(m[1], 10)
+    });
+  }
+
+  if (pathOnly === '/api/admin/users' && method === 'GET') return callSupabaseRpc('ar_admin_users', { p_token: authToken });
+  if (pathOnly === '/api/admin/users' && method === 'POST') {
+    return callSupabaseRpc('ar_admin_create_user', {
+      p_token: authToken,
+      p_full_name: body.fullName || '',
+      p_phone: body.phone || '',
+      p_username: body.username || '',
+      p_password: body.password || '',
+      p_role: body.role || 'user'
+    });
+  }
+
+  m = pathOnly.match(/^\/api\/admin\/users\/(\d+)\/disconnect$/);
+  if (m && method === 'POST') return callSupabaseRpc('ar_admin_disconnect_user', { p_token: authToken, p_user_id: parseInt(m[1], 10) });
+
+  m = pathOnly.match(/^\/api\/admin\/users\/(\d+)\/reset-password$/);
+  if (m && method === 'POST') {
+    return callSupabaseRpc('ar_admin_reset_password', {
+      p_token: authToken,
+      p_user_id: parseInt(m[1], 10),
+      p_password: body.password || ''
+    });
+  }
+
+  m = pathOnly.match(/^\/api\/admin\/users\/(\d+)\/toggle-active$/);
+  if (m && method === 'POST') return callSupabaseRpc('ar_admin_toggle_active', { p_token: authToken, p_user_id: parseInt(m[1], 10) });
+
+  m = pathOnly.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (m && method === 'DELETE') return callSupabaseRpc('ar_admin_delete_user', { p_token: authToken, p_user_id: parseInt(m[1], 10) });
+
+  throw new Error('Rota Supabase não mapeada: ' + pathOnly);
+}
+
+async function apiFetch(url, options = {}) {
+  if (getSupabaseConfig().enabled) {
+    return apiViaSupabase(url, options);
+  }
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (authToken) {
+    headers['Authorization'] = 'Bearer ' + authToken;
+  }
+  const resp = await fetch(url, { ...options, headers });
+  let data = {};
+  try { data = await resp.json(); } catch {}
+  if (!resp.ok) {
+    const err = new Error(data.message || 'Erro na requisição');
+    err.status = resp.status;
+    err.code = data.error || '';
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
 
 // ===================== UTILS / MASKS =====================
 function formatPhoneString(val) {
@@ -996,31 +1492,328 @@ function maskPhone(el) {
   el.value = formatPhoneString(el.value);
 }
 
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  if (btn) btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+}
+
+// ===================== PIX BR CODE GENERATOR (EMV CRC16) =====================
+function crc16Ccitt(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function emvField(id, value) {
+  const s = String(value || '');
+  return id + String(s.length).padStart(2, '0') + s;
+}
+
+function buildPixBrCode(txid = 'ARNOPRECOCERTO') {
+  const cleanTxid = String(txid || 'ARNOPRECOCERTO').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || 'ARNOPRECOCERTO';
+  const merchantAccount = emvField('00', 'br.gov.bcb.pix') + emvField('01', PIX_CPF_KEY);
+  const amount = LIFETIME_PRICE.toFixed(2);
+  const payload =
+    emvField('00', '01') +
+    emvField('26', merchantAccount) +
+    emvField('52', '0000') +
+    emvField('53', '986') +
+    emvField('54', amount) +
+    emvField('58', 'BR') +
+    emvField('59', 'GUILHERME LOPES') +
+    emvField('60', 'SAO PAULO') +
+    emvField('62', emvField('05', cleanTxid)) +
+    '6304';
+  return payload + crc16Ccitt(payload);
+}
+
 // ===================== INIT =====================
-function init() {
-  checkDemoAuth();
+async function init() {
+  await checkServerHealth();
+  await restoreSession();
   loadData();
+  applyAuthChrome();
   renderAll();
   updateAvatar();
   renderLogoPreview();
   loadPerfilForm();
   loadPagamentoForm();
+  restoreSavedActivationRequest();
   initSpeechRecognition();
 }
 
-// ===================== DEMO AUTH & LICENÇA =====================
-function checkDemoAuth() {
-  const auth = sessionStorage.getItem('ar_demo_logged');
-  const modal = document.getElementById('demo-login-modal');
-  if (auth === 'true') {
-    isDemoAuthenticated = true;
-    if (modal) modal.classList.add('hidden');
-  } else {
-    isDemoAuthenticated = false;
-    if (modal) modal.classList.remove('hidden');
+async function checkServerHealth() {
+  try {
+    const sb = getSupabaseConfig();
+    if (sb.enabled) {
+      serverConfig = await callSupabaseRpc('ar_health', {});
+      if (sb.ownerWhatsapp) serverConfig.ownerWhatsapp = sb.ownerWhatsapp;
+    } else {
+      const res = await fetch('/api/health', { cache: 'no-store' });
+      if (res.ok) serverConfig = await res.json();
+    }
+    const bootBox = document.getElementById('admin-bootstrap-box');
+    if (bootBox) {
+      bootBox.classList.toggle('hidden', !serverConfig.needsAdminSetup);
+    }
+  } catch (e) {
+    console.warn('Backend/Supabase offline ou ainda não configurado:', e);
   }
 }
 
+async function restoreSession() {
+  const savedToken = localStorage.getItem('ar_auth_token');
+  if (savedToken) {
+    authToken = savedToken;
+    try {
+      const me = await apiFetch('/api/auth/me');
+      currentUser = me.user;
+      authMode = currentUser.role === 'admin' ? 'admin' : 'full';
+      await pullWorkspaceFromCloud();
+      startHeartbeat();
+      hideLoginModal();
+      return;
+    } catch (err) {
+      clearFullSessionLocal();
+      if (err.code === 'SESSION_INVALIDATED') {
+        showToast('Sessão encerrada neste aparelho.');
+      }
+    }
+  }
+
+  if (sessionStorage.getItem('ar_demo_logged') === 'true') {
+    authMode = 'demo';
+    currentUser = null;
+    hideLoginModal();
+  } else {
+    authMode = 'none';
+    currentUser = null;
+    showLoginModal();
+  }
+}
+
+function showLoginModal() {
+  const modal = document.getElementById('demo-login-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function hideLoginModal() {
+  const modal = document.getElementById('demo-login-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function switchLoginTab(tab) {
+  const isFull = tab === 'full';
+  const btnFull = document.getElementById('login-tab-full');
+  const btnDemo = document.getElementById('login-tab-demo');
+  const panelFull = document.getElementById('login-panel-full');
+  const panelDemo = document.getElementById('login-panel-demo');
+
+  if (btnFull) {
+    btnFull.className = isFull
+      ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-slate-800 shadow-xs transition'
+      : 'py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+  }
+  if (btnDemo) {
+    btnDemo.className = !isFull
+      ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-slate-800 shadow-xs transition'
+      : 'py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+  }
+  if (panelFull) panelFull.classList.toggle('hidden', !isFull);
+  if (panelDemo) panelDemo.classList.toggle('hidden', isFull);
+}
+
+function applyAuthChrome() {
+  const isFull = isFullMode();
+  const isAdmin = authMode === 'admin';
+
+  const topBar = document.getElementById('demo-top-bar');
+  if (topBar) topBar.classList.toggle('hidden', isFull);
+
+  const badge = document.getElementById('header-license-badge');
+  if (badge) {
+    badge.classList.toggle('hidden', !isFull);
+    badge.innerHTML = isAdmin
+      ? '<i class="fa-solid fa-shield-halved text-[9px]"></i> Admin Vitalício'
+      : '<i class="fa-solid fa-circle-check text-[9px]"></i> Licença Vitalícia Ativa';
+  }
+
+  const hdrAdminBtn = document.getElementById('header-admin-btn');
+  if (hdrAdminBtn) hdrAdminBtn.classList.toggle('hidden', !isAdmin);
+
+  const drwAdminBtn = document.getElementById('drawer-admin-btn');
+  if (drwAdminBtn) drwAdminBtn.classList.toggle('hidden', !isAdmin);
+
+  const drwLicBtn = document.getElementById('drawer-licenca-btn');
+  if (drwLicBtn) drwLicBtn.classList.toggle('hidden', isFull);
+
+  const drwPill = document.getElementById('drawer-role-pill');
+  if (drwPill) {
+    if (isAdmin) {
+      drwPill.textContent = 'Administrador • Dono';
+      drwPill.className = 'inline-block mt-1 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100';
+    } else if (isFull) {
+      drwPill.textContent = 'Licença Vitalícia Ativa';
+      drwPill.className = 'inline-block mt-1 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100';
+    } else {
+      drwPill.textContent = 'Modo Demo';
+      drwPill.className = 'inline-block mt-1 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/15 text-amber-200';
+    }
+  }
+
+  const logoutTitle = document.getElementById('drawer-logout-title');
+  if (logoutTitle) {
+    logoutTitle.textContent = isFull ? 'Sair da Conta' : 'Sair da Demo';
+  }
+}
+
+// ===================== FULL / ADMIN AUTH & HEARTBEAT =====================
+async function handleAdminBootstrap() {
+  const fullName = (document.getElementById('boot-fullname').value || '').trim();
+  const username = (document.getElementById('boot-user').value || '').trim();
+  const password = (document.getElementById('boot-pass').value || '').trim();
+  const errBox = document.getElementById('full-login-error');
+  const errTxt = document.getElementById('full-login-error-text');
+
+  try {
+    const res = await apiFetch('/api/admin/bootstrap', {
+      method: 'POST',
+      body: JSON.stringify({
+        fullName: fullName || 'Guilherme Lopes',
+        username,
+        password,
+        deviceId: getDeviceId(),
+        deviceLabel: getDeviceLabel()
+      })
+    });
+    if (errBox) errBox.classList.add('hidden');
+    onFullAuthSuccess(res);
+    showToast('Conta Admin criada e conectada!');
+    openView('admin');
+  } catch (err) {
+    if (errBox && errTxt) {
+      errTxt.textContent = err.message;
+      errBox.classList.remove('hidden');
+    }
+  }
+}
+
+async function handleFullLogin(e) {
+  if (e) e.preventDefault();
+  const username = (document.getElementById('full-login-user').value || '').trim();
+  const password = (document.getElementById('full-login-pass').value || '');
+  const errBox = document.getElementById('full-login-error');
+  const errTxt = document.getElementById('full-login-error-text');
+  const btn = document.getElementById('full-login-btn');
+
+  if (!username || !password) {
+    if (errBox && errTxt) {
+      errTxt.textContent = 'Preencha usuário e senha.';
+      errBox.classList.remove('hidden');
+    }
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+  try {
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        username,
+        password,
+        deviceId: getDeviceId(),
+        deviceLabel: getDeviceLabel()
+      })
+    });
+    if (errBox) errBox.classList.add('hidden');
+    await onFullAuthSuccess(res);
+    showToast(`Bem-vindo, ${res.user.fullName || res.user.username}!`);
+  } catch (err) {
+    if (errBox && errTxt) {
+      errTxt.textContent = err.message;
+      errBox.classList.remove('hidden');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+  }
+}
+
+async function onFullAuthSuccess(res) {
+  authToken = res.token;
+  currentUser = res.user;
+  authMode = res.user.role === 'admin' ? 'admin' : 'full';
+  localStorage.setItem('ar_auth_token', authToken);
+  sessionStorage.removeItem('ar_demo_logged');
+
+  await pullWorkspaceFromCloud();
+  loadData();
+  applyAuthChrome();
+  renderAll();
+  updateAvatar();
+  renderLogoPreview();
+  loadPerfilForm();
+  loadPagamentoForm();
+  startHeartbeat();
+  hideLoginModal();
+}
+
+function clearFullSessionLocal() {
+  authToken = '';
+  currentUser = null;
+  localStorage.removeItem('ar_auth_token');
+  stopHeartbeat();
+}
+
+function startHeartbeat() {
+  stopHeartbeat();
+  heartbeatTimer = setInterval(async () => {
+    if (!authToken || !isFullMode()) return;
+    try {
+      await apiFetch('/api/auth/heartbeat', { method: 'POST', body: '{}' });
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        forceSessionExpiredLogout(err.message);
+      }
+    }
+  }, 40000);
+}
+
+function stopHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && authToken && isFullMode()) {
+    apiFetch('/api/auth/heartbeat', { method: 'POST', body: '{}' }).catch((err) => {
+      if (err.status === 401 || err.status === 403) {
+        forceSessionExpiredLogout(err.message);
+      }
+    });
+  }
+});
+
+function forceSessionExpiredLogout(msg) {
+  clearFullSessionLocal();
+  authMode = 'none';
+  applyAuthChrome();
+  openView('orcamentos');
+  showLoginModal();
+  showToast(msg || 'Sessão encerrada.');
+}
+
+// ===================== DEMO AUTH =====================
 function handleDemoLogin(e) {
   if (e) e.preventDefault();
   const u = (document.getElementById('login-user').value || '').trim();
@@ -1029,74 +1822,372 @@ function handleDemoLogin(e) {
 
   if (u.toLowerCase() === 'teste' && p === 'teste@123') {
     if (errEl) errEl.classList.add('hidden');
-    sessionStorage.setItem('ar_demo_logged', 'true');
-    isDemoAuthenticated = true;
-    document.getElementById('demo-login-modal').classList.add('hidden');
+    enterDemoInstant();
   } else {
     if (errEl) errEl.classList.remove('hidden');
   }
 }
 
-function autoPreencherLogin() {
-  document.getElementById('login-user').value = 'teste';
-  document.getElementById('login-pass').value = 'teste@123';
-  const errEl = document.getElementById('login-error-msg');
-  if (errEl) errEl.classList.add('hidden');
+function enterDemoInstant() {
+  clearFullSessionLocal();
+  sessionStorage.setItem('ar_demo_logged', 'true');
+  authMode = 'demo';
+  loadData();
+  applyAuthChrome();
+  renderAll();
+  updateAvatar();
+  renderLogoPreview();
+  loadPerfilForm();
+  loadPagamentoForm();
+  hideLoginModal();
+  showToast('Modo Demonstração ativo!');
 }
 
-function logoutDemo() {
+async function logoutUser() {
+  if (authToken && isFullMode()) {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST', body: '{}' });
+    } catch {}
+    clearFullSessionLocal();
+  }
   sessionStorage.removeItem('ar_demo_logged');
-  isDemoAuthenticated = false;
-  const modal = document.getElementById('demo-login-modal');
-  if (modal) modal.classList.remove('hidden');
-  showToast('Sessão demo encerrada.');
+  authMode = 'none';
+  orcamentos = [];
+  perfil = {};
+  pagamento = {};
+  servicos = [];
+  applyAuthChrome();
+  renderAll();
+  openView('orcamentos');
+  showLoginModal();
+  showToast('Sessão encerrada com segurança.');
 }
 
 function openViewFromLogin(viewName) {
-  document.getElementById('demo-login-modal').classList.add('hidden');
+  hideLoginModal();
+  if (authMode === 'none') {
+    authMode = 'demo';
+    applyAuthChrome();
+  }
   openView(viewName);
 }
 
+// ===================== LICENÇA & ATIVAÇÃO AUTOMATIZADA =====================
 function copiarPixChave() {
-  const chave = 'guilherme.glsantos@gmail.com';
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(chave).then(() => {
-      showToast('Chave Pix copiada com sucesso!');
+    navigator.clipboard.writeText(PIX_CPF_KEY).then(() => {
+      showToast('CPF Pix copiado: ' + PIX_CPF_KEY);
     }).catch(() => {
-      prompt('Copie a chave Pix:', chave);
+      prompt('Copie a chave Pix (CPF):', PIX_CPF_KEY);
     });
   } else {
-    prompt('Copie a chave Pix:', chave);
+    prompt('Copie a chave Pix (CPF):', PIX_CPF_KEY);
+  }
+}
+
+function copiarPixCopiaCola() {
+  const txid = activeActivationRequest ? activeActivationRequest.requestCode : 'ARNOPRECOCERTO';
+  const brCode = buildPixBrCode(txid);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(brCode).then(() => {
+      showToast('Pix Copia e Cola (R$ 29,90) copiado!');
+    }).catch(() => {
+      prompt('Copie o código Pix Copia e Cola:', brCode);
+    });
+  } else {
+    prompt('Copie o código Pix Copia e Cola:', brCode);
+  }
+}
+
+function restoreSavedActivationRequest() {
+  try {
+    const raw = localStorage.getItem('ar_pending_activation');
+    if (raw) {
+      activeActivationRequest = JSON.parse(raw);
+      if (activeActivationRequest && activeActivationRequest.requestCode) {
+        renderActivationPendingUI();
+      }
+    }
+  } catch {}
+}
+
+async function createActivationRequest() {
+  const nameEl = document.getElementById('act-name');
+  const phoneEl = document.getElementById('act-phone');
+  const userEl = document.getElementById('act-username');
+  const btn = document.getElementById('btn-gen-act');
+
+  const customerName = (nameEl ? nameEl.value : '').trim();
+  const customerPhone = (phoneEl ? phoneEl.value : '').trim();
+  const desiredUsername = (userEl ? userEl.value : '').trim();
+
+  if (customerName.length < 2) { showToast('Informe seu nome completo'); return; }
+  if (digits(customerPhone).length < 10) { showToast('Informe seu WhatsApp com DDD'); return; }
+
+  if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+  try {
+    const res = await apiFetch('/api/activation-requests', {
+      method: 'POST',
+      body: JSON.stringify({ customerName, customerPhone, desiredUsername })
+    });
+    activeActivationRequest = {
+      requestCode: res.requestCode,
+      claimSecret: res.claimSecret,
+      customerName,
+      customerPhone
+    };
+    localStorage.setItem('ar_pending_activation', JSON.stringify(activeActivationRequest));
+    renderActivationPendingUI();
+    startActivationPolling();
+    showToast('Código ' + res.requestCode + ' gerado! Faça o Pix e envie o comprovante.');
+  } catch (err) {
+    showToast(err.message || 'Erro ao gerar código');
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+  }
+}
+
+function renderActivationPendingUI() {
+  if (!activeActivationRequest) return;
+  document.getElementById('activation-step-form').classList.add('hidden');
+  document.getElementById('activation-step-pending').classList.remove('hidden');
+  document.getElementById('activation-step-approved').classList.add('hidden');
+  document.getElementById('act-code-display').textContent = activeActivationRequest.requestCode;
+
+  const brCode = buildPixBrCode(activeActivationRequest.requestCode);
+  const qrImg = document.getElementById('act-qr-img');
+  if (qrImg) {
+    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(brCode);
+    qrImg.onload = () => qrImg.classList.remove('hidden');
+    qrImg.onerror = () => qrImg.classList.add('hidden');
+  }
+}
+
+function resetActivationFlow() {
+  stopActivationPolling();
+  activeActivationRequest = null;
+  localStorage.removeItem('ar_pending_activation');
+  document.getElementById('activation-step-form').classList.remove('hidden');
+  document.getElementById('activation-step-pending').classList.add('hidden');
+  document.getElementById('activation-step-approved').classList.add('hidden');
+}
+
+function startActivationPolling() {
+  stopActivationPolling();
+  activationPollTimer = setInterval(() => {
+    if (currentView === 'licenca' && activeActivationRequest) {
+      checkActivationStatusNow(true);
+    }
+  }, 5000);
+}
+
+function stopActivationPolling() {
+  if (activationPollTimer) {
+    clearInterval(activationPollTimer);
+    activationPollTimer = null;
+  }
+}
+
+async function checkActivationStatusNow(silent = false) {
+  if (!activeActivationRequest) return;
+  try {
+    const qs = activeActivationRequest.claimSecret
+      ? `claimSecret=${encodeURIComponent(activeActivationRequest.claimSecret)}`
+      : `phone=${encodeURIComponent(digits(activeActivationRequest.customerPhone || ''))}`;
+    const res = await apiFetch(`/api/activation-requests/${encodeURIComponent(activeActivationRequest.requestCode)}/status?${qs}`);
+
+    if (res.status === 'approved' && res.username && res.password) {
+      stopActivationPolling();
+      showApprovedCredentialsUI(res.username, res.password);
+      showToast('Acesso Vitalício liberado!');
+    } else if (res.status === 'rejected') {
+      stopActivationPolling();
+      const badge = document.getElementById('act-status-badge');
+      if (badge) {
+        badge.textContent = 'Recusado';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800';
+      }
+      if (!silent) showToast('Este pedido foi recusado. Entre em contato.');
+    } else if (!silent) {
+      showToast('Ainda aguardando aprovação do pagamento.');
+    }
+  } catch (err) {
+    if (!silent) showToast(err.message || 'Erro ao consultar código.');
+  }
+}
+
+async function lookupActivationCode() {
+  const code = (document.getElementById('lookup-code').value || '').trim().toUpperCase();
+  const phone = digits(document.getElementById('lookup-phone').value || '');
+  if (!code || phone.length < 8) {
+    showToast('Informe o código (AR-...) e o WhatsApp cadastrado.');
+    return;
+  }
+  try {
+    const res = await apiFetch(`/api/activation-requests/${encodeURIComponent(code)}/status?phone=${encodeURIComponent(phone)}`);
+    if (res.status === 'approved' && res.username) {
+      showApprovedCredentialsUI(res.username, res.password);
+      showToast('Credenciais encontradas!');
+    } else if (res.status === 'pending') {
+      activeActivationRequest = { requestCode: res.requestCode, customerName: res.customerName, customerPhone: phone };
+      renderActivationPendingUI();
+      startActivationPolling();
+      showToast('Pedido encontrado: aguardando aprovação.');
+    } else {
+      showToast('Status do pedido: ' + res.status);
+    }
+  } catch (err) {
+    showToast(err.message || 'Código não encontrado.');
+  }
+}
+
+let lastIssuedCreds = null;
+function showApprovedCredentialsUI(username, password) {
+  lastIssuedCreds = { username, password };
+  document.getElementById('activation-step-form').classList.add('hidden');
+  document.getElementById('activation-step-pending').classList.add('hidden');
+  document.getElementById('activation-step-approved').classList.remove('hidden');
+  document.getElementById('act-issued-user').textContent = username;
+  document.getElementById('act-issued-pass').textContent = password;
+}
+
+function copiarCredenciaisLiberadas() {
+  if (!lastIssuedCreds) return;
+  const txt = `Ar no Preço Certo (Acesso Vitalício)\nUsuário: ${lastIssuedCreds.username}\nSenha: ${lastIssuedCreds.password}`;
+  navigator.clipboard?.writeText(txt).then(() => showToast('Usuário e senha copiados!')).catch(() => {});
+}
+
+async function entrarComCredenciaisLiberadas() {
+  if (!lastIssuedCreds) return;
+  try {
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: lastIssuedCreds.username,
+        password: lastIssuedCreds.password,
+        deviceId: getDeviceId(),
+        deviceLabel: getDeviceLabel()
+      })
+    });
+    localStorage.removeItem('ar_pending_activation');
+    await onFullAuthSuccess(res);
+    openView('orcamentos');
+    showToast('Bem-vindo ao Acesso Vitalício!');
+  } catch (err) {
+    showToast(err.message);
   }
 }
 
 function enviarComprovantePix() {
-  const telefone = '5511999999999'; // número padrão ou mensagem direta
-  const msg = 'Olá Guilherme! Fiz o Pix de R$ 19,90 referente à licença do App Ar no Preço Certo. Segue meu comprovante em anexo para liberação do meu usuário e senha Full!';
-  const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  const code = activeActivationRequest ? activeActivationRequest.requestCode : '';
+  const name = activeActivationRequest ? activeActivationRequest.customerName : '';
+  const ownerWa = serverConfig.ownerWhatsapp ? serverConfig.ownerWhatsapp : '';
+  let msg = `Olá Guilherme! Fiz o Pix de R$ 29,90 referente ao *Acesso Vitalício* do App Ar no Preço Certo.`;
+  if (code) msg += `\n\n🔑 *Código de Ativação:* ${code}`;
+  if (name) msg += `\n👤 *Nome:* ${name}`;
+  msg += `\n\nSegue meu comprovante em anexo para liberação do meu acesso!`;
+  const url = 'https://wa.me/' + ownerWa + '?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
 }
 
+// ===================== WORKSPACE STORAGE & CLOUD SYNC =====================
+function getStorageScopeKey() {
+  if (isFullMode() && currentUser && currentUser.username) {
+    return 'ar_full_' + currentUser.username;
+  }
+  return 'ar_demo';
+}
+
 function loadData() {
-  try { orcamentos = JSON.parse(localStorage.getItem('ar_orcamentos') || '[]'); } catch(e) { orcamentos = []; }
-  try { perfil = JSON.parse(localStorage.getItem('ar_perfil') || '{}'); } catch(e) { perfil = {}; }
-  try { pagamento = JSON.parse(localStorage.getItem('ar_pagamento') || '{}'); } catch(e) { pagamento = {}; }
-  try { servicos = JSON.parse(localStorage.getItem('ar_servicos') || '[]'); } catch(e) { servicos = []; }
+  const scope = getStorageScopeKey();
+  if (!isFullMode()) {
+    // Em modo Demo, não carrega dados reais de contas Full
+    try { orcamentos = JSON.parse(localStorage.getItem(scope + '_orcamentos') || '[]'); } catch { orcamentos = []; }
+    try { perfil = JSON.parse(localStorage.getItem(scope + '_perfil') || '{}'); } catch { perfil = {}; }
+    try { pagamento = JSON.parse(localStorage.getItem(scope + '_pagamento') || '{}'); } catch { pagamento = {}; }
+    try { servicos = JSON.parse(localStorage.getItem(scope + '_servicos') || '[]'); } catch { servicos = []; }
+  } else {
+    try { orcamentos = JSON.parse(localStorage.getItem(scope + '_orcamentos') || '[]'); } catch { orcamentos = []; }
+    try { perfil = JSON.parse(localStorage.getItem(scope + '_perfil') || '{}'); } catch { perfil = {}; }
+    try { pagamento = JSON.parse(localStorage.getItem(scope + '_pagamento') || '{}'); } catch { pagamento = {}; }
+    try { servicos = JSON.parse(localStorage.getItem(scope + '_servicos') || '[]'); } catch { servicos = []; }
+  }
   parcelasCount = pagamento.parcelas || 12;
   pixTipoSel = pagamento.pixTipo || 'cpf';
 }
 
 function saveData() {
-  localStorage.setItem('ar_orcamentos', JSON.stringify(orcamentos));
-  localStorage.setItem('ar_perfil', JSON.stringify(perfil));
-  localStorage.setItem('ar_pagamento', JSON.stringify(pagamento));
+  const scope = getStorageScopeKey();
+  localStorage.setItem(scope + '_orcamentos', JSON.stringify(orcamentos));
+  localStorage.setItem(scope + '_perfil', JSON.stringify(perfil));
+  localStorage.setItem(scope + '_pagamento', JSON.stringify(pagamento));
+  localStorage.setItem(scope + '_servicos', JSON.stringify(servicos));
+  if (isFullMode()) scheduleWorkspaceSync();
+}
+
+async function pullWorkspaceFromCloud() {
+  if (!authToken || !isFullMode()) return;
+  try {
+    const ws = await apiFetch('/api/workspace');
+    const scope = getStorageScopeKey();
+    if (ws) {
+      orcamentos = Array.isArray(ws.orcamentos) ? ws.orcamentos : [];
+      perfil = ws.perfil && typeof ws.perfil === 'object' ? ws.perfil : {};
+      pagamento = ws.pagamento && typeof ws.pagamento === 'object' ? ws.pagamento : {};
+      servicos = Array.isArray(ws.servicos) ? ws.servicos : [];
+      localStorage.setItem(scope + '_orcamentos', JSON.stringify(orcamentos));
+      localStorage.setItem(scope + '_perfil', JSON.stringify(perfil));
+      localStorage.setItem(scope + '_pagamento', JSON.stringify(pagamento));
+      localStorage.setItem(scope + '_servicos', JSON.stringify(servicos));
+    }
+  } catch (err) {
+    console.warn('Falha ao carregar nuvem:', err);
+  }
+}
+
+function scheduleWorkspaceSync() {
+  if (!authToken || !isFullMode()) return;
+  clearTimeout(workspaceSyncTimer);
+  workspaceSyncTimer = setTimeout(async () => {
+    try {
+      await apiFetch('/api/workspace', {
+        method: 'PUT',
+        body: JSON.stringify({ perfil, pagamento, servicos, orcamentos })
+      });
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        forceSessionExpiredLogout(err.message);
+      }
+    }
+  }, 500);
+}
+
+// ===================== 100% MOCK ENFORCEMENT FOR DEMO =====================
+function getDisplayQuote(o) {
+  if (isFullMode()) return o;
+  return {
+    id: o ? o.id : 'demo',
+    criadoEm: o ? o.criadoEm : new Date().toISOString(),
+    status: o ? o.status : 'pendente',
+    clienteNome: MOCK_QUOTE_DATA.clienteNome,
+    clienteTelefone: MOCK_QUOTE_DATA.clienteTelefone,
+    clienteEndereco: MOCK_QUOTE_DATA.clienteEndereco,
+    aparelho: MOCK_QUOTE_DATA.aparelho,
+    itens: MOCK_QUOTE_DATA.itens.map(x => ({ ...x })),
+    total: MOCK_QUOTE_DATA.total,
+    isMock: true
+  };
 }
 
 // ===================== NAVIGATION =====================
 function openView(v) {
+  if (v === 'admin' && authMode !== 'admin') {
+    showToast('Acesso restrito ao administrador.');
+    return;
+  }
   previousView = currentView;
   currentView = v;
-  ['orcamentos','meus-dados','pagamento','servicos','licenca'].forEach(id => {
+  ['orcamentos','meus-dados','pagamento','servicos','licenca','admin'].forEach(id => {
     const el = document.getElementById('view-' + id);
     if (el) el.classList.add('hidden');
   });
@@ -1104,7 +2195,11 @@ function openView(v) {
   if (target) target.classList.remove('hidden');
   document.getElementById('fab-wrap').classList.toggle('hidden', v !== 'orcamentos');
   document.getElementById('main-scroll').scrollTop = 0;
+
   if (v === 'servicos') renderServicos();
+  if (v === 'licenca' && activeActivationRequest) startActivationPolling();
+  else stopActivationPolling();
+  if (v === 'admin') loadAdminDashboard();
 }
 
 function goBack() {
@@ -1113,10 +2208,13 @@ function goBack() {
 
 // ===================== AVATAR =====================
 function updateAvatar() {
-  const initials = getInitials(perfil.nome || '');
+  const name = isFullMode()
+    ? (perfil.nome || (currentUser && currentUser.fullName) || 'AR')
+    : 'AR';
+  const initials = getInitials(name);
   document.getElementById('avatar-initials').textContent = initials || 'AR';
   const logoEl = document.getElementById('avatar-logo');
-  if (perfil.logo) {
+  if (isFullMode() && perfil.logo) {
     logoEl.src = perfil.logo;
     logoEl.classList.remove('hidden');
     document.getElementById('avatar-initials').classList.add('hidden');
@@ -1128,8 +2226,8 @@ function updateAvatar() {
 
 function getInitials(name) {
   if (!name) return 'AR';
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  const parts = name.trim().split(' ').filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   return name.substring(0, 2).toUpperCase();
 }
 
@@ -1152,7 +2250,8 @@ function renderStats() {
   const now = new Date();
   const mes = now.getMonth(), ano = now.getFullYear();
   let orcado = 0, aprovado = 0, semResposta = 0;
-  orcamentos.forEach(o => {
+  orcamentos.forEach(raw => {
+    const o = getDisplayQuote(raw);
     const d = new Date(o.criadoEm);
     if (d.getMonth() === mes && d.getFullYear() === ano) {
       orcado += (o.total || 0);
@@ -1195,7 +2294,8 @@ function renderHojeList() {
 function renderClientesList() {
   const container = document.getElementById('clientes-list');
   const clienteMap = {};
-  orcamentos.forEach(o => {
+  orcamentos.forEach(raw => {
+    const o = getDisplayQuote(raw);
     const key = (o.clienteNome || 'Sem nome').toLowerCase();
     if (!clienteMap[key]) clienteMap[key] = { nome: o.clienteNome || 'Sem nome', telefone: o.clienteTelefone || '', orcamentos: [] };
     clienteMap[key].orcamentos.push(o);
@@ -1219,7 +2319,7 @@ function renderClientesList() {
         </span>
       </div>
       <div class="flex gap-2">
-        ${c.telefone ? `<a href="https://wa.me/55${digits(c.telefone)}" target="_blank"
+        ${isFullMode() && c.telefone ? `<a href="https://wa.me/55${digits(c.telefone)}" target="_blank"
           class="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-600 font-bold text-xs text-center border border-emerald-200">
           <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp
         </a>` : ''}
@@ -1228,13 +2328,18 @@ function renderClientesList() {
   `).join('');
 }
 
-function orcamentoCardHTML(o) {
+function orcamentoCardHTML(raw) {
+  const o = getDisplayQuote(raw);
   const badges = { pendente: 'status-badge-pendente', enviado: 'status-badge-enviado', aprovado: 'status-badge-aprovado' };
   const labels = { pendente: 'Pendente', enviado: 'Enviado', aprovado: 'Aprovado' };
+  const demoTag = !isFullMode() ? '<span class="ml-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">DEMO</span>' : '';
   return `
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2 fade-up" data-id="${o.id}">
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2 fade-up" data-id="${raw.id}">
       <div class="flex items-start justify-between gap-2">
-        <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${badges[o.status] || 'status-badge-pendente'}">${labels[o.status] || 'Pendente'}</span>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${badges[o.status] || 'status-badge-pendente'}">${labels[o.status] || 'Pendente'}</span>
+          ${demoTag}
+        </div>
         <span class="text-[11px] text-slate-400">${formatDate(o.criadoEm)}</span>
       </div>
       <div class="flex items-start justify-between gap-2">
@@ -1245,13 +2350,13 @@ function orcamentoCardHTML(o) {
         <span class="text-base font-extrabold text-brand-600 shrink-0">${formatBRL(o.total || 0)}</span>
       </div>
       <div class="flex gap-2 pt-1">
-        <button onclick="viewOrcamento('${o.id}')" class="flex-1 py-2 rounded-xl bg-brand-50 border border-brand-100 text-brand-600 font-bold text-xs hover:bg-brand-100 transition">
+        <button onclick="viewOrcamento('${raw.id}')" class="flex-1 py-2 rounded-xl bg-brand-50 border border-brand-100 text-brand-600 font-bold text-xs hover:bg-brand-100 transition">
           <i class="fa-solid fa-eye mr-1"></i>Ver
         </button>
-        <button onclick="sendWhatsAppFor('${o.id}')" class="flex-1 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 font-bold text-xs hover:bg-emerald-100 transition">
+        <button onclick="sendWhatsAppFor('${raw.id}')" class="flex-1 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 font-bold text-xs hover:bg-emerald-100 transition">
           <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp
         </button>
-        <button onclick="deleteOrcamento('${o.id}')" class="w-9 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-500 font-bold text-xs hover:bg-rose-100 transition flex items-center justify-center">
+        <button onclick="deleteOrcamento('${raw.id}')" class="w-9 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-500 font-bold text-xs hover:bg-rose-100 transition flex items-center justify-center">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -1265,7 +2370,7 @@ function emptyState(msg) {
   </div>`;
 }
 
-// ===================== SUB-TABS =====================
+// ===================== SUB-TABS & FILTER =====================
 function switchSubTab(tab) {
   currentSubTab = tab;
   ['hoje','orcamentos','clientes'].forEach(t => {
@@ -1285,7 +2390,6 @@ function switchSubTab(tab) {
   if (tab === 'clientes') renderClientesList();
 }
 
-// ===================== FILTER =====================
 function setFilter(f) {
   currentFilter = f;
   document.querySelectorAll('.filter-pill').forEach(btn => {
@@ -1345,12 +2449,15 @@ function toggleSideMenu() {
   if (!overlay || !drawer) return;
   const isHidden = overlay.classList.contains('hidden');
   if (isHidden) {
-    const initials = getInitials(perfil.nome || '');
+    const displayName = isFullMode()
+      ? (perfil.nome || (currentUser && currentUser.fullName) || 'Técnico')
+      : 'Visitante (Demo)';
+    const initials = getInitials(displayName);
     const drawerInitials = document.getElementById('drawer-avatar-initials');
     const drawerLogo = document.getElementById('drawer-avatar-logo');
     if (drawerInitials) drawerInitials.textContent = initials || 'AR';
     if (drawerLogo) {
-      if (perfil.logo) {
+      if (isFullMode() && perfil.logo) {
         drawerLogo.src = perfil.logo;
         drawerLogo.classList.remove('hidden');
         if (drawerInitials) drawerInitials.classList.add('hidden');
@@ -1360,19 +2467,19 @@ function toggleSideMenu() {
       }
     }
     const nameEl = document.getElementById('drawer-user-name');
-    if (nameEl) nameEl.textContent = perfil.nome || 'Técnico';
+    if (nameEl) nameEl.textContent = displayName;
     const compEl = document.getElementById('drawer-user-company');
-    if (compEl) compEl.textContent = perfil.empresa ? (perfil.empresa + (perfil.cnpj ? ' • ' + perfil.cnpj : '')) : (perfil.cnpj || 'Ar no Preço Certo');
+    if (compEl) {
+      compEl.textContent = isFullMode()
+        ? (perfil.empresa ? (perfil.empresa + (perfil.cnpj ? ' • ' + perfil.cnpj : '')) : (perfil.cnpj || '@' + (currentUser?.username || '')))
+        : 'Ar no Preço Certo';
+    }
 
     overlay.classList.remove('hidden');
-    setTimeout(() => {
-      drawer.classList.remove('translate-x-full');
-    }, 15);
+    setTimeout(() => { drawer.classList.remove('translate-x-full'); }, 15);
   } else {
     drawer.classList.add('translate-x-full');
-    setTimeout(() => {
-      overlay.classList.add('hidden');
-    }, 280);
+    setTimeout(() => { overlay.classList.add('hidden'); }, 280);
   }
 }
 
@@ -1394,7 +2501,7 @@ function handleLogoUpload(e) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
         perfil.logo = canvas.toDataURL('image/png');
-      } catch(err) {
+      } catch {
         perfil.logo = ev.target.result;
       }
       saveData();
@@ -1437,10 +2544,10 @@ function renderLogoPreview() {
 
 // ===================== PAGAMENTO =====================
 function loadPagamentoForm() {
-  if (pagamento.pixChave) document.getElementById('pag-pix-chave').value = pagamento.pixChave;
-  if (pagamento.acrescimo !== undefined) document.getElementById('pag-acrescimo').value = pagamento.acrescimo;
-  if (pagamento.garantia) document.getElementById('pag-garantia').value = pagamento.garantia;
-  if (pagamento.validade) document.getElementById('pag-validade').value = pagamento.validade;
+  document.getElementById('pag-pix-chave').value = pagamento.pixChave || '';
+  document.getElementById('pag-acrescimo').value = pagamento.acrescimo !== undefined ? pagamento.acrescimo : '';
+  document.getElementById('pag-garantia').value = pagamento.garantia || '';
+  document.getElementById('pag-validade').value = pagamento.validade || '';
   parcelasCount = pagamento.parcelas || 12;
   document.getElementById('pag-parcelas-display').textContent = parcelasCount + 'x';
   pixTipoSel = pagamento.pixTipo || 'cpf';
@@ -1482,7 +2589,6 @@ function updatePixChaveMask() {
   input.placeholder = cfg.placeholder;
   input.maxLength = cfg.maxlength;
   input.inputMode = cfg.inputmode;
-  // remove oninput anterior e aplica o correto
   input.oninput = null;
   if (pixTipoSel === 'cpf') {
     input.oninput = () => {
@@ -1520,8 +2626,6 @@ function savePagamento() {
 
 // ===================== QUOTE MODAL =====================
 let itemRows = [];
-
-// Gerador de ID limpo e seguro (sem decimais que quebram seletores CSS)
 let itemRowCounter = 0;
 function genItemRowId() {
   itemRowCounter++;
@@ -1537,11 +2641,7 @@ function formatMoneyDisplay(val) {
 
 function maskMoneyInput(id, input) {
   const clean = input.value.replace(/\D/g, '');
-  if (!clean) {
-    input.value = '';
-    updateItemVal(id, 0);
-    return;
-  }
+  if (!clean) { input.value = ''; updateItemVal(id, 0); return; }
   const num = parseInt(clean, 10) / 100;
   input.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   updateItemVal(id, num);
@@ -1549,11 +2649,7 @@ function maskMoneyInput(id, input) {
 
 function formatMoneyBlur(id, input) {
   const clean = input.value.replace(/\D/g, '');
-  if (!clean) {
-    input.value = '';
-    updateItemVal(id, 0);
-    return;
-  }
+  if (!clean) { input.value = ''; updateItemVal(id, 0); return; }
   const num = parseInt(clean, 10) / 100;
   input.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   updateItemVal(id, num);
@@ -1561,10 +2657,7 @@ function formatMoneyBlur(id, input) {
 
 function maskMoneyGeneric(el) {
   const clean = el.value.replace(/\D/g, '');
-  if (!clean) {
-    el.value = '';
-    return;
-  }
+  if (!clean) { el.value = ''; return; }
   const num = parseInt(clean, 10) / 100;
   el.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -1578,8 +2671,7 @@ function parseMoneyGeneric(str) {
 }
 
 function openQuoteModal(preloaded) {
-  stopVoice();
-  cleanupRecognition();
+  cancelVoiceOnModalClose();
   if (!preloaded) {
     itemRows = [];
     ['f-nome','f-telefone','f-endereco','f-aparelho'].forEach(id => {
@@ -1608,15 +2700,12 @@ function openQuoteModal(preloaded) {
     currentOrcamento = preloaded;
   }
   renderItemRows();
-  updateVoiceUI(false);
-  const status = document.getElementById('modal-voice-status');
-  if (status) status.textContent = 'Toque no botão para gravar por voz.';
+  resetVoiceUIIdle();
   document.getElementById('quote-modal').classList.remove('hidden');
 }
 
 function closeQuoteModal() {
-  stopVoice();
-  cleanupRecognition();
+  cancelVoiceOnModalClose();
   document.getElementById('quote-modal').classList.add('hidden');
 }
 
@@ -1698,32 +2787,24 @@ function validateQuoteForm() {
     }
   };
 
-  const nome = (nomeEl ? nomeEl.value : '').trim();
-  if (!nome || nome.length < 2) {
+  if (!(nomeEl ? nomeEl.value : '').trim() || nomeEl.value.trim().length < 2) {
     highlightField(nomeEl, 'Preencha o nome do cliente');
     return false;
   }
-
-  const tel = (telEl ? telEl.value : '').trim();
-  const telDigits = tel.replace(/\D/g, '');
-  if (!tel || telDigits.length < 10) {
+  const telDigits = (telEl ? telEl.value : '').replace(/\D/g, '');
+  if (telDigits.length < 10) {
     highlightField(telEl, 'Preencha o telefone/WhatsApp com DDD (mínimo 10 dígitos)');
     return false;
   }
-
-  const end = (endEl ? endEl.value : '').trim();
-  if (!end || end.length < 3) {
+  if (!(endEl ? endEl.value : '').trim() || endEl.value.trim().length < 3) {
     highlightField(endEl, 'Preencha o endereço completo do cliente');
     return false;
   }
-
-  const apar = (aparEl ? aparEl.value : '').trim();
-  if (!apar || apar.length < 2) {
+  if (!(aparEl ? aparEl.value : '').trim() || aparEl.value.trim().length < 2) {
     highlightField(aparEl, 'Preencha o aparelho ou serviço a ser realizado');
     return false;
   }
 
-  // Sincroniza dados das linhas com os inputs atuais
   itemRows.forEach(r => {
     const rowEl = document.getElementById('row-' + r.id);
     if (rowEl) {
@@ -1742,27 +2823,14 @@ function validateQuoteForm() {
     showToast('Adicione pelo menos um item com descrição e valor');
     return false;
   }
-
-  // Bloqueia se há item com descrição mas sem valor
-  const itemSemValor = itemRows.find(r => r.desc && (!r.val || parseFloat(r.val) <= 0));
-  if (itemSemValor) {
+  if (itemRows.find(r => r.desc && (!r.val || parseFloat(r.val) <= 0))) {
     showToast('Preencha o valor de todos os itens ou remova os vazios');
     return false;
   }
-
-  // Bloqueia se há item com valor mas sem descrição
-  const itemSemDesc = itemRows.find(r => (!r.desc || !r.desc.trim()) && parseFloat(r.val) > 0);
-  if (itemSemDesc) {
+  if (itemRows.find(r => (!r.desc || !r.desc.trim()) && parseFloat(r.val) > 0)) {
     showToast('Preencha a descrição de todos os itens com valor');
     return false;
   }
-
-  const total = validItems.reduce((acc, r) => acc + (parseFloat(r.val) || 0), 0);
-  if (total <= 0) {
-    showToast('O valor total do orçamento deve ser maior que zero');
-    return false;
-  }
-
   return true;
 }
 
@@ -1810,37 +2878,31 @@ function getFormData() {
 }
 
 function saveAndGeneratePDF() {
-  if (!validateQuoteForm()) {
-    return;
-  }
+  if (!validateQuoteForm()) return;
 
   try {
-    const data = getFormData();
-
-    // Auto-salva novos serviços cadastrados no orçamento na tabela de serviços
-    let newServicesCount = 0;
-    data.itens.forEach(it => {
-      const desc = (it.desc || '').trim();
-      const val = parseFloat(it.val) || 0;
-      if (desc && val > 0) {
-        const jaExiste = servicos.some(s => s.nome.trim().toLowerCase() === desc.toLowerCase());
-        if (!jaExiste) {
-          servicos.push({
-            id: genId(),
-            nome: titleCase(desc),
-            valor: val
-          });
+    let data;
+    if (isFullMode()) {
+      data = getFormData();
+      let newServicesCount = 0;
+      data.itens.forEach(it => {
+        const desc = (it.desc || '').trim();
+        const val = parseFloat(it.val) || 0;
+        if (desc && val > 0 && !servicos.some(s => s.nome.trim().toLowerCase() === desc.toLowerCase())) {
+          servicos.push({ id: genId(), nome: titleCase(desc), valor: val });
           newServicesCount++;
         }
-      }
-    });
-
-    if (newServicesCount > 0) {
-      saveServicos();
-      renderServicos();
+      });
+      if (newServicesCount > 0) renderServicos();
+    } else {
+      // Modo Demo: salva APENAS estrutura mockada (nunca persiste nem exibe o orçamento real digitado)
+      data = getDisplayQuote({
+        id: currentOrcamento ? currentOrcamento.id : genId(),
+        criadoEm: currentOrcamento ? currentOrcamento.criadoEm : new Date().toISOString(),
+        status: currentOrcamento ? currentOrcamento.status : 'pendente'
+      });
     }
 
-    // Atualiza ou insere na lista de orçamentos
     const idx = orcamentos.findIndex(o => o.id === data.id);
     if (idx >= 0) orcamentos[idx] = data;
     else orcamentos.unshift(data);
@@ -1851,12 +2913,11 @@ function saveAndGeneratePDF() {
     closeQuoteModal();
     openResultModal(data);
 
-    // Download imediato do PDF
     try {
       generatePDF(data);
     } catch(errPdf) {
       console.warn('generatePDF direto falhou:', errPdf);
-      showToast('Orçamento salvo! Toque em "Baixar PDF" para baixar.');
+      showToast('Salvo! Toque em "Baixar PDF" para baixar.');
     }
   } catch(e) {
     console.error('Erro em saveAndGeneratePDF:', e);
@@ -1864,7 +2925,6 @@ function saveAndGeneratePDF() {
   }
 }
 
-// Novos métodos para modelos rápidos e dicas
 function applyServiceTemplate(name, defaultPrice) {
   const ap = document.getElementById('f-aparelho');
   if (ap) ap.value = name;
@@ -1882,30 +2942,44 @@ function toggleVoiceTips() {
   if (box) box.classList.toggle('hidden');
 }
 
-// ===================== RESULT MODAL =====================
-function openResultModal(o) {
-  currentOrcamento = o;
-  const quoteIndex = orcamentos.indexOf(o);
-  document.getElementById('result-num').textContent = 'Orçamento #' + String(quoteIndex >= 0 ? quoteIndex + 1 : 1).padStart(3, '0');
+// ===================== RESULT MODAL (REAL NO FULL, 100% MOCK NA DEMO) =====================
+function openResultModal(raw) {
+  currentOrcamento = raw;
+  const o = getDisplayQuote(raw);
+  const full = isFullMode();
+  const quoteIndex = orcamentos.findIndex(x => x.id === raw.id);
+  document.getElementById('result-num').textContent =
+    (full ? 'Orçamento #' : 'Demonstração #') + String(quoteIndex >= 0 ? quoteIndex + 1 : 1).padStart(3, '0');
 
-  // Técnico
-  const nome = perfil.nome || 'Técnico';
-  document.getElementById('result-tecnico-nome').textContent = perfil.empresa ? perfil.empresa + ' — ' + nome : nome;
-  const cnpjInfo = perfil.cnpj ? (perfil.cnpj.length > 14 ? 'CNPJ: ' : 'CPF: ') + perfil.cnpj : '';
-  const info = [cnpjInfo, perfil.whatsapp, perfil.cidade].filter(Boolean).join(' · ');
-  document.getElementById('result-tecnico-info').textContent = info || '—';
+  const demoBadge = document.getElementById('result-demo-badge');
+  if (demoBadge) demoBadge.classList.toggle('hidden', full);
+  const demoUpsell = document.getElementById('result-demo-upsell');
+  if (demoUpsell) demoUpsell.classList.toggle('hidden', full);
 
-  // Logo
-  const initials = getInitials(perfil.nome || '');
-  document.getElementById('result-logo-initials').textContent = initials;
+  // Técnico & Logo
   const logoImg = document.getElementById('result-logo-img');
-  if (perfil.logo) {
-    logoImg.src = perfil.logo;
-    logoImg.classList.remove('hidden');
-    document.getElementById('result-logo-initials').classList.add('hidden');
+  const logoInit = document.getElementById('result-logo-initials');
+  if (full) {
+    const nome = perfil.nome || (currentUser && currentUser.fullName) || 'Técnico';
+    document.getElementById('result-tecnico-nome').textContent = perfil.empresa ? perfil.empresa + ' — ' + nome : nome;
+    const cnpjInfo = perfil.cnpj ? (perfil.cnpj.length > 14 ? 'CNPJ: ' : 'CPF: ') + perfil.cnpj : '';
+    const info = [cnpjInfo, perfil.whatsapp, perfil.cidade].filter(Boolean).join(' · ');
+    document.getElementById('result-tecnico-info').textContent = info || '—';
+    logoInit.textContent = getInitials(nome);
+    if (perfil.logo) {
+      logoImg.src = perfil.logo;
+      logoImg.classList.remove('hidden');
+      logoInit.classList.add('hidden');
+    } else {
+      logoImg.classList.add('hidden');
+      logoInit.classList.remove('hidden');
+    }
   } else {
+    document.getElementById('result-tecnico-nome').textContent = MOCK_QUOTE_DATA.tecnicoNome;
+    document.getElementById('result-tecnico-info').textContent = MOCK_QUOTE_DATA.tecnicoInfo;
+    logoInit.textContent = 'DEMO';
     logoImg.classList.add('hidden');
-    document.getElementById('result-logo-initials').classList.remove('hidden');
+    logoInit.classList.remove('hidden');
   }
 
   // Cliente
@@ -1914,50 +2988,55 @@ function openResultModal(o) {
   const cEnd = o.clienteEndereco || o.clientAddress;
   const cServ = o.aparelho || o.serviceDesc || o.descricao;
   document.getElementById('result-cliente-nome').textContent = cNome;
-  const clienteInfo = [cTel, cEnd].filter(Boolean).join(' · ');
-  document.getElementById('result-cliente-info').textContent = clienteInfo || cServ || '—';
+  document.getElementById('result-cliente-info').textContent = [cTel, cEnd].filter(Boolean).join(' · ') || cServ || '—';
 
   // Itens
   const rawItems = (o.itens || o.items || []).map(it => ({
     desc: it.desc || 'Item',
     val: it.val !== undefined ? it.val : (it.price || 0)
   }));
-  const itemsEl = document.getElementById('result-items');
-  itemsEl.innerHTML = rawItems.map(it => `
-    <div class="flex justify-between text-sm py-1 border-b border-slate-50">
+  document.getElementById('result-items').innerHTML = rawItems.map(it => `
+    <div class="flex justify-between text-sm py-1 border-b border-slate-50 gap-3">
       <span class="text-slate-700">${esc(it.desc)}</span>
-      <span class="font-semibold text-slate-800">${formatBRL(it.val)}</span>
+      <span class="font-semibold text-slate-800 shrink-0">${formatBRL(it.val)}</span>
     </div>`).join('');
   document.getElementById('result-total').textContent = formatBRL(o.total || 0);
 
   // Pagamento
-  const pix = pagamento.pixChave;
   const pixB = document.getElementById('result-pix-block');
-  if (pix) {
-    pixB.classList.remove('hidden');
-    document.getElementById('result-pix-info').textContent = 'Chave Pix: ' + pix + (pagamento.pixTipo ? ' (' + pagamento.pixTipo.toUpperCase() + ')' : '');
-  } else { pixB.classList.add('hidden'); }
-
   const cartaoB = document.getElementById('result-cartao-block');
-  if (pagamento.parcelas) {
-    cartaoB.classList.remove('hidden');
-    const ac = pagamento.acrescimo ? ' (+' + pagamento.acrescimo + '%)' : ' sem juros';
-    document.getElementById('result-cartao-info').textContent = 'Parcelado em até ' + pagamento.parcelas + 'x' + ac;
-  } else { cartaoB.classList.add('hidden'); }
-
   const garB = document.getElementById('result-garantia-block');
-  if (pagamento.garantia) {
-    garB.classList.remove('hidden');
-    document.getElementById('result-garantia-info').textContent = pagamento.garantia;
-  } else { garB.classList.add('hidden'); }
-
   const valB = document.getElementById('result-validade-block');
-  if (pagamento.validade) {
-    valB.classList.remove('hidden');
-    document.getElementById('result-validade-info').textContent = 'Orçamento válido por ' + pagamento.validade + ' dias';
-  } else { valB.classList.add('hidden'); }
 
-  // Btn aprovar
+  if (full) {
+    if (pagamento.pixChave) {
+      pixB.classList.remove('hidden');
+      document.getElementById('result-pix-info').textContent = 'Chave Pix: ' + pagamento.pixChave + (pagamento.pixTipo ? ' (' + pagamento.pixTipo.toUpperCase() + ')' : '');
+    } else { pixB.classList.add('hidden'); }
+    if (pagamento.parcelas) {
+      cartaoB.classList.remove('hidden');
+      const ac = pagamento.acrescimo ? ' (+' + pagamento.acrescimo + '%)' : ' sem juros';
+      document.getElementById('result-cartao-info').textContent = 'Parcelado em até ' + pagamento.parcelas + 'x' + ac;
+    } else { cartaoB.classList.add('hidden'); }
+    if (pagamento.garantia) {
+      garB.classList.remove('hidden');
+      document.getElementById('result-garantia-info').textContent = pagamento.garantia;
+    } else { garB.classList.add('hidden'); }
+    if (pagamento.validade) {
+      valB.classList.remove('hidden');
+      document.getElementById('result-validade-info').textContent = 'Orçamento válido por ' + pagamento.validade + ' dias';
+    } else { valB.classList.add('hidden'); }
+  } else {
+    pixB.classList.remove('hidden');
+    document.getElementById('result-pix-info').textContent = 'Chave Pix Exemplo (Demo)';
+    cartaoB.classList.remove('hidden');
+    document.getElementById('result-cartao-info').textContent = 'Até 12x no cartão (Exemplo Demo)';
+    garB.classList.remove('hidden');
+    document.getElementById('result-garantia-info').textContent = '90 dias de garantia (Exemplo Demo)';
+    valB.classList.remove('hidden');
+    document.getElementById('result-validade-info').textContent = 'Validade ilustrativa de 7 dias';
+  }
+
   const btn = document.getElementById('btn-aprovar');
   if (o.status === 'aprovado') {
     btn.textContent = '✓ Aprovado';
@@ -1983,7 +3062,6 @@ function closeResultModalOutside(e) {
 function viewOrcamento(id) {
   const o = orcamentos.find(x => x.id === id);
   if (!o) return;
-  currentOrcamento = o;
   openResultModal(o);
 }
 
@@ -2021,18 +3099,32 @@ function sendWhatsApp() {
   if (idx >= 0) orcamentos[idx].status = 'enviado';
   saveData();
   renderAll();
-  openResultModal(orcamentos[idx]);
+  openResultModal(orcamentos[idx] || currentOrcamento);
+
+  if (!isFullMode()) {
+    let demoMsg = `*DEMONSTRAÇÃO DE ENVIO DE ORÇAMENTO VIA WHATSAPP*\n`;
+    demoMsg += `_(Ar no Preço Certo - Modo Teste)_\n\n`;
+    demoMsg += `Olá Cliente Exemplo! 😊\n`;
+    demoMsg += `🔧 *Serviço:* ${MOCK_QUOTE_DATA.aparelho}\n\n`;
+    MOCK_QUOTE_DATA.itens.forEach(it => {
+      demoMsg += `  • ${it.desc}: ${formatBRL(it.val)}\n`;
+    });
+    demoMsg += `\n💰 *Total: ${formatBRL(MOCK_QUOTE_DATA.total)}*\n\n`;
+    demoMsg += `🚀 *LIBERE O ACESSO VITALÍCIO COMPLETO:*\n`;
+    demoMsg += `Pagamento único de *R$ 29,90* via Pix CPF *${PIX_CPF_KEY}* (${PIX_BENEFICIARY}).`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(demoMsg), '_blank');
+    showToast('Prévia demo aberta no WhatsApp!');
+    return;
+  }
 
   const o = currentOrcamento;
   const nome = o.clienteNome || o.clientName || 'Cliente';
   const telefone = digits(o.clienteTelefone || o.clientPhone || '');
+  const empresa = perfil.empresa || perfil.nome || 'Climatização Profissional';
 
-  // Mensagem adaptada para Modo Demonstração
-  let msg = `*DEMONSTRAÇÃO DE ENVIO DE ORÇAMENTO VIA WHATSAPP*\n`;
-  msg += `_(Aplicativo Ar no Preço Certo - Modo Teste)_\n\n`;
-  msg += `Olá ${nome}! 😊\n`;
-  msg += `Este é um modelo demonstrativo de como o seu cliente receberá o orçamento:\n\n`;
-  msg += `🔧 *Aparelho/Serviço:* ${o.aparelho || o.serviceDesc || 'Instalação / Manutenção de Ar'}\n\n`;
+  let msg = `*ORÇAMENTO - ${empresa.toUpperCase()}*\n\n`;
+  msg += `Olá ${nome}! Segue o seu orçamento:\n\n`;
+  msg += `🔧 *Aparelho/Serviço:* ${o.aparelho || o.serviceDesc || 'Climatização'}\n\n`;
   msg += `📋 *Itens / Serviços:*\n`;
   const items = o.itens || o.items || [];
   items.forEach(it => {
@@ -2041,16 +3133,16 @@ function sendWhatsApp() {
   });
   msg += `\n💰 *Total: ${formatBRL(o.total)}*\n`;
   if (pagamento.pixChave) msg += `\n💳 Chave Pix: ${pagamento.pixChave}`;
-  if (pagamento.parcelas) msg += `\n💳 Cartão de Crédito: até ${pagamento.parcelas}x`;
+  if (pagamento.parcelas) {
+    const ac = pagamento.acrescimo ? ` (+${pagamento.acrescimo}%)` : ' sem juros';
+    msg += `\n💳 Cartão: até ${pagamento.parcelas}x${ac}`;
+  }
   if (pagamento.garantia) msg += `\n🛡️ Garantia: ${pagamento.garantia}`;
   if (pagamento.validade) msg += `\n📅 Validade: ${pagamento.validade} dias`;
-  msg += `\n\n------------------------------\n`;
-  msg += `🚀 *PARA LIBERAR A VERSÃO COMPLETA E ILIMITADA:*\n`;
-  msg += `Adquira a licença Full vitalícia por apenas *R$ 19,90 via Pix* para: *guilherme.glsantos@gmail.com*`;
 
   const url = 'https://wa.me/' + (telefone ? '55' + telefone : '') + '?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
-  showToast('Demonstração enviada ao WhatsApp!');
+  showToast('Orçamento enviado para o WhatsApp!');
 }
 
 function sendWhatsAppFor(id) {
@@ -2060,7 +3152,7 @@ function sendWhatsAppFor(id) {
   sendWhatsApp();
 }
 
-// ===================== PDF (GERAÇÃO & DOWNLOAD) =====================
+// ===================== PDF (REAL NO FULL, 100% MOCK NA DEMO) =====================
 function cleanPDF(val) {
   if (val === null || val === undefined) return '';
   return String(val)
@@ -2079,25 +3171,13 @@ function formatPDFMoney(val) {
 }
 
 function downloadPDF() {
-  if (!currentOrcamento) {
-    showToast('Nenhum orçamento selecionado');
-    return;
-  }
+  if (!currentOrcamento) { showToast('Nenhum orçamento selecionado'); return; }
   generatePDF(currentOrcamento);
 }
 
 function savePDFDocument(doc, fileName) {
   let saved = false;
-
-  // Tentativa 1: Método nativo doc.save
-  try {
-    doc.save(fileName);
-    saved = true;
-  } catch(err1) {
-    console.warn('doc.save falhou:', err1);
-  }
-
-  // Tentativa 2: Blob direto via link âncora
+  try { doc.save(fileName); saved = true; } catch (err1) { console.warn('doc.save falhou:', err1); }
   if (!saved) {
     try {
       const blob = doc.output('blob');
@@ -2108,46 +3188,27 @@ function savePDFDocument(doc, fileName) {
       a.rel = 'noopener';
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => {
-        try { document.body.removeChild(a); } catch(e){}
-        URL.revokeObjectURL(blobUrl);
-      }, 5000);
+      setTimeout(() => { try { document.body.removeChild(a); } catch {} URL.revokeObjectURL(blobUrl); }, 5000);
       saved = true;
-    } catch(err2) {
-      console.warn('Fallback blob falhou:', err2);
-    }
+    } catch (err2) { console.warn('Fallback blob falhou:', err2); }
   }
-
-  // Tentativa 3: Data URI para abrir diretamente
   if (!saved) {
     try {
       const dataUri = doc.output('datauristring');
-      const w = window.open(dataUri, '_blank');
-      if (w) saved = true;
-    } catch(err3) {
-      console.warn('Fallback datauri falhou:', err3);
-    }
+      if (window.open(dataUri, '_blank')) saved = true;
+    } catch {}
   }
-
-  if (saved) {
-    showToast('PDF baixado com sucesso!');
-    return true;
-  } else {
-    showToast('Não foi possível fazer o download do PDF.');
-    return false;
-  }
+  showToast(saved ? 'PDF baixado com sucesso!' : 'Não foi possível baixar o PDF.');
+  return saved;
 }
 
 function generatePDF(quote) {
-  if (!quote) {
-    showToast('Nenhum orçamento selecionado.');
-    return;
-  }
+  if (!quote) { showToast('Nenhum orçamento selecionado.'); return; }
   const jsPDFLib = window.jspdf?.jsPDF || window.jsPDF;
-  if (!jsPDFLib) {
-    showToast('Biblioteca de PDF indisponível. Verifique sua conexão e tente novamente.');
-    return;
-  }
+  if (!jsPDFLib) { showToast('Biblioteca de PDF indisponível.'); return; }
+
+  const full = isFullMode();
+  const displayQ = getDisplayQuote(quote);
 
   try {
     const doc = new jsPDFLib({ unit: 'mm', format: 'a4' });
@@ -2157,46 +3218,66 @@ function generatePDF(quote) {
     const contentWidth = pageWidth - margin * 2;
 
     const addHeader = () => {
-      // Header com gradiente sutil / faixa premium
-      doc.setFillColor(13, 148, 136); // Teal 600
+      doc.setFillColor(13, 148, 136);
       doc.rect(0, 0, pageWidth, 38, 'F');
-      doc.setFillColor(15, 118, 110); // Faixa de contraste escuro embaixo
+      doc.setFillColor(15, 118, 110);
       doc.rect(0, 36, pageWidth, 2, 'F');
 
-      // Card Badge Logo / Iniciais
       doc.setFillColor(255, 255, 255);
       doc.roundedRect(margin, 7, 24, 24, 3, 3, 'F');
-      doc.setTextColor(15, 118, 110);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(14);
-      doc.text('DEMO', margin + 12, 22, { align: 'center' });
 
-      // Título e Subtítulos
+      if (full && perfil.logo) {
+        try {
+          const fmt = perfil.logo.includes('image/jpeg') || perfil.logo.includes('image/jpg') ? 'JPEG' : 'PNG';
+          doc.addImage(perfil.logo, fmt, margin + 1.5, 8.5, 21, 21, undefined, 'FAST');
+        } catch {
+          doc.setTextColor(15, 118, 110);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text(cleanPDF(getInitials(perfil.nome || 'AR')), margin + 12, 22, { align: 'center' });
+        }
+      } else {
+        doc.setTextColor(15, 118, 110);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text(full ? cleanPDF(getInitials(perfil.nome || 'AR')) : 'DEMO', margin + 12, 22, { align: 'center' });
+      }
+
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
-      doc.text('CLIMATIZAÇÃO PROFISSIONAL', margin + 29, 16);
+      const headerTitle = full
+        ? cleanPDF((perfil.empresa || perfil.nome || 'CLIMATIZAÇÃO PROFISSIONAL').toUpperCase())
+        : 'CLIMATIZACAO PROFISSIONAL';
+      doc.text(headerTitle, margin + 29, 16);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
-      doc.setTextColor(204, 251, 241); // Teal 100
-      doc.text('CNPJ: 00.000.000/0001-99   •   (11) 99999-9999   •   São Paulo - SP', margin + 29, 23);
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.5);
-      doc.setTextColor(254, 243, 199); // Amber 100
-      doc.text('★ PROPOSTA DEMO  —  ACESSO COMPLETO POR R$ 19,90 VIA PIX', margin + 29, 30);
+      doc.setTextColor(204, 251, 241);
+      if (full) {
+        const docLabel = perfil.cnpj ? (perfil.cnpj.length > 14 ? 'CNPJ: ' : 'CPF: ') + perfil.cnpj : '';
+        const line2 = [docLabel, perfil.whatsapp, perfil.cidade].filter(Boolean).join('   •   ') || 'Orçamento Profissional';
+        doc.text(cleanPDF(line2), margin + 29, 23);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.text('ORCAMENTO DE SERVICOS E MATERIAIS', margin + 29, 30);
+      } else {
+        doc.text('CNPJ: 00.000.000/0001-99   •   (11) 99999-9999   •   Sao Paulo - SP', margin + 29, 23);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(254, 243, 199);
+        doc.text('PROPOSTA DEMO  -  ACESSO VITALICIO POR R$ 29,90 VIA PIX', margin + 29, 30);
+      }
     };
 
     addHeader();
     let y = 49;
 
-    // Card elegante para os Dados do Cliente
+    // Bloco Cliente
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
     doc.roundedRect(margin, y, contentWidth, 36, 2.5, 2.5, 'FD');
 
-    // Título da Seção do Cliente com pill decorativa
     doc.setFillColor(15, 118, 110);
     doc.roundedRect(margin + 4, y + 4, 3, 10, 1, 1, 'F');
     doc.setFont('helvetica', 'bold');
@@ -2204,10 +3285,10 @@ function generatePDF(quote) {
     doc.setTextColor(15, 118, 110);
     doc.text('DADOS DO CLIENTE & LOCAL DA OBRA', margin + 10, y + 11);
 
-    const clientName = cleanPDF(quote.clienteNome || quote.clientName || 'Cliente');
-    const clientPhone = cleanPDF(quote.clienteTelefone || quote.clientPhone || 'Nao informado');
-    const clientAddress = cleanPDF(quote.clienteEndereco || quote.clientAddress || 'Nao informado');
-    const serviceDesc = cleanPDF(quote.aparelho || quote.serviceDesc || quote.descricao || 'Instalacao / Manutencao de Ar-Condicionado');
+    const clientName = cleanPDF(displayQ.clienteNome || 'Cliente');
+    const clientPhone = cleanPDF(displayQ.clienteTelefone || 'Nao informado');
+    const clientAddress = cleanPDF(displayQ.clienteEndereco || 'Nao informado');
+    const serviceDesc = cleanPDF(displayQ.aparelho || 'Instalacao / Manutencao de Ar-Condicionado');
 
     doc.setFontSize(8.5);
     doc.setTextColor(71, 85, 105);
@@ -2226,51 +3307,46 @@ function generatePDF(quote) {
 
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(71, 85, 105);
-    doc.text('Endereço:', margin + 6, y + 26);
+    doc.text('Endereco:', margin + 6, y + 26);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(15, 23, 42);
     doc.text(doc.splitTextToSize(clientAddress, contentWidth - 30)[0] || clientAddress, margin + 24, y + 26);
 
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(71, 85, 105);
-    doc.text('Serviço:', margin + 6, y + 32);
+    doc.text('Servico:', margin + 6, y + 32);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(15, 23, 42);
     doc.text(doc.splitTextToSize(serviceDesc, contentWidth - 30)[0] || serviceDesc, margin + 22, y + 32);
 
     y += 44;
 
-    // Tabela de Serviços e Itens
     const drawTableHeader = () => {
       doc.setFillColor(15, 118, 110);
       doc.roundedRect(margin, y, contentWidth, 9, 2, 2, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.5);
       doc.setTextColor(255, 255, 255);
-      doc.text('ESPECIFICAÇÃO DO SERVIÇO / MATERIAIS', margin + 5, y + 6);
+      doc.text('ESPECIFICACAO DO SERVICO / MATERIAIS', margin + 5, y + 6);
       doc.text('VALOR TOTAL', pageWidth - margin - 5, y + 6, { align: 'right' });
       y += 12;
     };
     drawTableHeader();
 
-    // Itens da Proposta (Fixos e Mockados para a versão Demo)
-    const items = [
-      { desc: '[EXEMPLO DEMO] Instalação Padrão Split 9.000 a 12.000 BTUs', price: 450.00 },
-      { desc: '[EXEMPLO DEMO] Tubulação de cobre e isolamento térmico até 3 metros', price: 180.00 },
-      { desc: '[EXEMPLO DEMO] Carga de fluido refrigerante e teste de estanqueidade', price: 120.00 }
-    ];
+    const items = (displayQ.itens || []).map(it => ({
+      desc: it.desc || 'Servico',
+      price: Number(it.val !== undefined ? it.val : (it.price || 0))
+    }));
 
     items.forEach((item, idx) => {
       const lines = doc.splitTextToSize(cleanPDF(item.desc), contentWidth - 45);
       const rowHeight = Math.max(9, lines.length * 5 + 4);
       if (y + rowHeight > pageHeight - 45) { doc.addPage(); addHeader(); y = 48; drawTableHeader(); }
 
-      // Fundo zebrado sutil
       if (idx % 2 === 1) {
         doc.setFillColor(248, 250, 252);
         doc.rect(margin, y, contentWidth, rowHeight, 'F');
       }
-
       doc.setDrawColor(241, 245, 249);
       doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight);
       doc.setFont('helvetica', 'normal');
@@ -2283,7 +3359,6 @@ function generatePDF(quote) {
     });
 
     y += 5;
-    // Total Card Destacado
     doc.setFillColor(240, 253, 250);
     doc.setDrawColor(153, 246, 228);
     doc.roundedRect(margin, y, contentWidth, 14, 2.5, 2.5, 'FD');
@@ -2291,74 +3366,72 @@ function generatePDF(quote) {
     doc.setTextColor(15, 118, 110);
     doc.setFontSize(10.5);
     doc.text('VALOR TOTAL DO INVESTIMENTO:', margin + 6, y + 9);
-    const totalVal = 750.00;
+    const totalVal = Number(displayQ.total || 0);
     doc.setFontSize(12);
     doc.text(formatPDFMoney(totalVal), pageWidth - margin - 6, y + 9.5, { align: 'right' });
-    y += 24; // Espaçamento generoso e arejado antes das condições
+    y += 24;
 
-    // Condições de pagamento fixas demonstrativas
-    const pagLines = [
-      'Chave Pix: guilherme.glsantos@gmail.com (E-mail)',
-      'Cartão de Crédito: Parcele em até 12x sem juros no local da instalação',
-      'Termo de Garantia: 90 dias de garantia com emissão de ordem de serviço',
-      'Validade desta Proposta: 10 dias corridos a partir da data de emissão'
+    const pagLines = full ? [
+      pagamento.pixChave ? `Chave Pix: ${pagamento.pixChave}${pagamento.pixTipo ? ' (' + pagamento.pixTipo.toUpperCase() + ')' : ''}` : null,
+      pagamento.parcelas ? `Cartao de Credito: Parcele em ate ${pagamento.parcelas}x${pagamento.acrescimo ? ' (+' + pagamento.acrescimo + '%)' : ' sem juros'}` : null,
+      pagamento.garantia ? `Garantia: ${pagamento.garantia}` : null,
+      pagamento.validade ? `Validade desta Proposta: ${pagamento.validade} dias corridos` : null
+    ].filter(Boolean) : [
+      `Chave Pix Demo: ${PIX_CPF_FORMATTED} (Exemplo ilustrativo)`,
+      'Cartao de Credito: Parcele em ate 12x sem juros (Exemplo)',
+      'Garantia: 90 dias de garantia (Exemplo)',
+      'Validade desta Proposta: 10 dias corridos (Exemplo)'
     ];
 
-    const boxH = pagLines.length * 5.8 + 11;
-    if (y + boxH > pageHeight - 50) { doc.addPage(); addHeader(); y = 48; }
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(margin, y, contentWidth, boxH, 2.5, 2.5, 'FD');
+    if (pagLines.length > 0) {
+      const boxH = pagLines.length * 5.8 + 11;
+      if (y + boxH > pageHeight - 50) { doc.addPage(); addHeader(); y = 48; }
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(margin, y, contentWidth, boxH, 2.5, 2.5, 'FD');
+      doc.setFillColor(15, 118, 110);
+      doc.roundedRect(margin + 4, y + 3.5, 3, 9, 1, 1, 'F');
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(15, 118, 110);
+      doc.text('CONDICOES COMERCIAIS & GARANTIA', margin + 10, y + 9.5);
+      y += 14;
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(51, 65, 85);
+      doc.setFontSize(8);
+      pagLines.forEach(l => {
+        doc.text('- ' + cleanPDF(l), margin + 8, y);
+        y += 5.5;
+      });
+      y += 10;
+    }
 
-    // Faixinha decorativa do bloco
-    doc.setFillColor(15, 118, 110);
-    doc.roundedRect(margin + 4, y + 3.5, 3, 9, 1, 1, 'F');
+    if (!full) {
+      const ctaHeight = 22;
+      if (y + ctaHeight > pageHeight - 20) { doc.addPage(); addHeader(); y = 48; }
+      doc.setFillColor(254, 243, 199);
+      doc.setDrawColor(251, 191, 36);
+      doc.roundedRect(margin, y, contentWidth, ctaHeight, 2.5, 2.5, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(180, 83, 9);
+      doc.text('GOSTOU? LIBERE SEU ACESSO VITALICIO POR APENAS R$ 29,90!', margin + 6, y + 7);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(146, 64, 14);
+      doc.text(`Pix CPF: ${PIX_CPF_KEY} (${PIX_BENEFICIARY}) - Pagamento unico, acesso vitalicio!`, margin + 6, y + 12.5);
+      doc.text('Crie orcamentos reais com sua logo, CNPJ, envio WhatsApp e salvamento na nuvem.', margin + 6, y + 17.5);
+    }
 
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(15, 118, 110);
-    doc.text('CONDIÇÕES COMERCIAIS & GARANTIA', margin + 10, y + 9.5);
-    y += 14;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(51, 65, 85);
-    doc.setFontSize(8);
-    pagLines.forEach(l => {
-      doc.text('•  ' + cleanPDF(l), margin + 8, y);
-      y += 5.5;
-    });
-
-    // ESPAÇAMENTO GENEROSO ENTRE AS CONDIÇÕES E A CHAMADA ABAIXO
-    y += 12;
-
-    // Box Chamada para Acesso Completo no PDF (gostinho de quero mais)
-    const ctaHeight = 22;
-    if (y + ctaHeight > pageHeight - 20) { doc.addPage(); addHeader(); y = 48; }
-    doc.setFillColor(254, 243, 199);
-    doc.setDrawColor(251, 191, 36);
-    doc.roundedRect(margin, y, contentWidth, ctaHeight, 2.5, 2.5, 'FD');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(180, 83, 9);
-    doc.text('GOSTOU DO MODELO? LIBERE O SEU USUÁRIO FULL POR APENAS R$ 19,90!', margin + 6, y + 7);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(146, 64, 14);
-    doc.text('Faça um Pix de R$ 19,90 para a chave: guilherme.glsantos@gmail.com e receba seu acesso', margin + 6, y + 12.5);
-    doc.text('completo vitalício para criar orçamentos reais com sua logo, CNPJ e envio WhatsApp.', margin + 6, y + 17.5);
-    y += 28;
-
-    // Rodapé em todas as páginas com carimbo DEMONSTRAÇÃO
     const pages = doc.getNumberOfPages();
     for (let page = 1; page <= pages; page++) {
       doc.setPage(page);
-
-      // Carimbo d'água transversal DEMONSTRAÇÃO
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(40);
-      doc.setTextColor(240, 240, 240);
-      doc.text('VERSAO DEMO', pageWidth / 2, pageHeight / 2, { align: 'center', angle: 45 });
-
+      if (!full) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(40);
+        doc.setTextColor(235, 235, 235);
+        doc.text('VERSAO DEMO', pageWidth / 2, pageHeight / 2, { align: 'center', angle: 45 });
+      }
       doc.setDrawColor(226, 232, 240);
       doc.line(margin, pageHeight - 14, pageWidth - margin, pageHeight - 14);
       doc.setFont('helvetica', 'normal');
@@ -2368,46 +3441,340 @@ function generatePDF(quote) {
       doc.text(`${page} / ${pages}`, pageWidth - margin, pageHeight - 9, { align: 'right' });
     }
 
-    const safeName = 'Demonstracao';
-    const safeId = 'DEMO_01';
-    const fileName = `Orcamento_DEMO_${safeName}_${safeId}.pdf`;
+    const fileName = full
+      ? `Orcamento_${cleanPDF(displayQ.clienteNome).replace(/[^A-Za-z0-9]+/g, '_')}_${String(displayQ.id).slice(-5)}.pdf`
+      : 'Orcamento_DEMO_Ilustrativo.pdf';
 
     savePDFDocument(doc, fileName);
-  } catch(e) {
+  } catch (e) {
     console.error('Erro ao gerar PDF:', e);
     showToast('Erro ao gerar PDF: ' + e.message);
   }
 }
 
-// ===================== RECONHECIMENTO DE VOZ (WEB SPEECH API) =====================
+// ===================== ADMIN PANEL (OWNER ONLY) =====================
+function switchAdminTab(tab) {
+  ['requests', 'users', 'create'].forEach(t => {
+    const btn = document.getElementById('adm-tab-' + t);
+    const panel = document.getElementById('adm-panel-' + t);
+    const active = t === tab;
+    if (btn) {
+      btn.className = active
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-slate-800 shadow-xs transition'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+    }
+    if (panel) panel.classList.toggle('hidden', !active);
+  });
+}
+
+async function loadAdminDashboard() {
+  if (authMode !== 'admin') return;
+  try {
+    const [ov, reqs, usrs] = await Promise.all([
+      apiFetch('/api/admin/overview'),
+      apiFetch('/api/admin/requests'),
+      apiFetch('/api/admin/users')
+    ]);
+    document.getElementById('adm-kpi-users').textContent = ov.totalCustomers;
+    document.getElementById('adm-kpi-online').textContent = ov.onlineNow;
+    document.getElementById('adm-kpi-pending').textContent = ov.pendingRequests;
+    document.getElementById('adm-kpi-rev').textContent = formatBRL(ov.estimatedRevenue);
+    adminRequestsCache = reqs.requests || [];
+    adminUsersCache = usrs.users || [];
+    renderAdminRequests();
+    renderAdminUsers();
+  } catch (err) {
+    showToast(err.message || 'Erro ao carregar painel admin.');
+  }
+}
+
+function renderAdminRequests() {
+  const container = document.getElementById('adm-panel-requests');
+  if (!container) return;
+  if (adminRequestsCache.length === 0) {
+    container.innerHTML = emptyState('Nenhum pedido de ativação ainda');
+    return;
+  }
+  container.innerHTML = adminRequestsCache.map(r => {
+    const statusBadge = r.status === 'pending'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Pendente</span>'
+      : r.status === 'approved'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Aprovado</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">Recusado</span>';
+
+    return `
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-black bg-slate-100 text-slate-800 px-2 py-0.5 rounded-lg">${esc(r.requestCode)}</span>
+            ${statusBadge}
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700">${formatBRL(r.pixAmount)}</span>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">${esc(r.customerName)}</p>
+          <p class="text-xs text-slate-500">${esc(r.customerPhone)}${r.desiredUsername ? ' • desejado: @' + esc(r.desiredUsername) : ''}</p>
+        </div>
+        ${r.status === 'pending' ? `
+          <div class="flex gap-2 pt-1">
+            <button onclick="approveActivationRequest(${r.id})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-xs">
+              <i class="fa-solid fa-check mr-1"></i> Aprovar & Gerar Acesso
+            </button>
+            <button onclick="rejectActivationRequest(${r.id})" class="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-100 transition">
+              Recusar
+            </button>
+          </div>
+        ` : r.status === 'approved' && r.issuedUsername ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
+            <span class="font-mono">Usuário: <b>${esc(r.issuedUsername)}</b>${r.issuedPassword ? ' • Senha: <b>' + esc(r.issuedPassword) + '</b>' : ''}</span>
+            <button onclick="sendAdminCredentialsWA('${esc(r.customerName)}','${esc(r.customerPhone)}','${esc(r.issuedUsername)}','${esc(r.issuedPassword || '')}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold shrink-0">
+              <i class="fa-brands fa-whatsapp"></i> Enviar
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function approveActivationRequest(id) {
+  try {
+    const res = await apiFetch(`/api/admin/requests/${id}/approve`, { method: 'POST', body: '{}' });
+    const reqObj = adminRequestsCache.find(x => x.id === id);
+    showAdminGeneratedCreds(
+      reqObj ? reqObj.customerName : res.credentials.username,
+      reqObj ? reqObj.customerPhone : '',
+      res.credentials.username,
+      res.credentials.password
+    );
+    await loadAdminDashboard();
+    showToast('Usuário criado e acesso liberado!');
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function rejectActivationRequest(id) {
+  if (!confirm('Recusar este pedido?')) return;
+  try {
+    await apiFetch(`/api/admin/requests/${id}/reject`, { method: 'POST', body: '{}' });
+    await loadAdminDashboard();
+    showToast('Pedido recusado.');
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function renderAdminUsers() {
+  const container = document.getElementById('adm-users-list');
+  if (!container) return;
+  const q = (document.getElementById('adm-user-search')?.value || '').trim().toLowerCase();
+  const filtered = adminUsersCache.filter(u =>
+    !q ||
+    u.username.toLowerCase().includes(q) ||
+    (u.fullName || '').toLowerCase().includes(q) ||
+    (u.phone || '').toLowerCase().includes(q)
+  );
+  if (filtered.length === 0) {
+    container.innerHTML = emptyState('Nenhum usuário encontrado');
+    return;
+  }
+  container.innerHTML = filtered.map(u => `
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-800 text-sm truncate">
+            ${esc(u.fullName || u.username)}
+            ${u.role === 'admin' ? '<span class="ml-1 text-[10px] bg-slate-900 text-white px-2 py-0.5 rounded-full font-bold">ADMIN</span>' : ''}
+          </p>
+          <p class="text-xs text-slate-500 font-mono">@${esc(u.username)} ${u.phone ? '• ' + esc(u.phone) : ''}</p>
+        </div>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+            ${u.isActive ? 'Ativo' : 'Bloqueado'}
+          </span>
+          <span class="text-[10px] font-bold ${u.isOnline ? 'text-emerald-600' : 'text-slate-400'}">
+            ${u.isOnline ? '● Online' : (u.hasActiveSession ? '◐ Sessão presa' : '○ Offline')}
+          </span>
+        </div>
+      </div>
+      ${u.activeDeviceLabel ? `<p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg px-2.5 py-1"><i class="fa-solid fa-mobile-screen mr-1 text-brand-600"></i> ${esc(u.activeDeviceLabel)}</p>` : ''}
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        ${u.hasActiveSession ? `<button onclick="adminDisconnectUser(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">Desconectar Sessão</button>` : ''}
+        <button onclick="adminResetPassword(${u.id}, '${esc(u.fullName || u.username)}', '${esc(u.phone || '')}', '${esc(u.username)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Nova Senha</button>
+        ${u.role !== 'admin' ? `
+          <button onclick="adminToggleActive(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">${u.isActive ? 'Bloquear' : 'Ativar'}</button>
+          <button onclick="adminDeleteUser(${u.id}, '${esc(u.username)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">Excluir</button>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function fillRandomAdminPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let p = 'Ar#';
+  for (let i = 0; i < 6; i++) p += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('adm-c-pass').value = p;
+}
+
+async function adminCreateUser() {
+  const fullName = document.getElementById('adm-c-name').value.trim();
+  const phone = document.getElementById('adm-c-phone').value.trim();
+  const username = document.getElementById('adm-c-user').value.trim();
+  const password = document.getElementById('adm-c-pass').value.trim();
+  if (!fullName) { showToast('Informe o nome do cliente'); return; }
+  try {
+    const res = await apiFetch('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify({ fullName, phone, username, password })
+    });
+    document.getElementById('adm-c-name').value = '';
+    document.getElementById('adm-c-phone').value = '';
+    document.getElementById('adm-c-user').value = '';
+    document.getElementById('adm-c-pass').value = '';
+    showAdminGeneratedCreds(fullName, phone, res.credentials.username, res.credentials.password);
+    await loadAdminDashboard();
+    showToast('Usuário criado!');
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function adminDisconnectUser(id) {
+  try {
+    await apiFetch(`/api/admin/users/${id}/disconnect`, { method: 'POST', body: '{}' });
+    await loadAdminDashboard();
+    showToast('Sessão desconectada! Usuário pode logar em outro aparelho.');
+  } catch (err) { showToast(err.message); }
+}
+
+async function adminResetPassword(id, name, phone, username) {
+  if (!confirm(`Gerar nova senha para @${username}? Isso também desconectará a sessão atual.`)) return;
+  try {
+    const res = await apiFetch(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: '{}' });
+    showAdminGeneratedCreds(name, phone, username, res.password);
+    await loadAdminDashboard();
+    showToast('Nova senha gerada!');
+  } catch (err) { showToast(err.message); }
+}
+
+async function adminToggleActive(id) {
+  try {
+    await apiFetch(`/api/admin/users/${id}/toggle-active`, { method: 'POST', body: '{}' });
+    await loadAdminDashboard();
+    showToast('Status atualizado.');
+  } catch (err) { showToast(err.message); }
+}
+
+async function adminDeleteUser(id, username) {
+  if (!confirm(`Excluir permanentemente @${username}?`)) return;
+  try {
+    await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    await loadAdminDashboard();
+    showToast('Usuário excluído.');
+  } catch (err) { showToast(err.message); }
+}
+
+function buildCredentialsMessage(name, username, password) {
+  const appUrl = window.location.origin;
+  return `Olá ${name}! 🎉\n\nSeu *Acesso Vitalício* ao *Ar no Preço Certo* foi liberado!\n\n🔗 *Link do App:* ${appUrl}\n👤 *Usuário:* ${username}\n🔑 *Senha:* ${password}\n\n_Dica: Cada licença funciona em 1 aparelho conectado por vez._`;
+}
+
+function showAdminGeneratedCreds(name, phone, username, password) {
+  lastAdminCreds = { name, phone, username, password };
+  document.getElementById('adm-new-name').textContent = name;
+  document.getElementById('adm-new-user').textContent = username;
+  document.getElementById('adm-new-pass').textContent = password;
+  const waDigits = digits(phone);
+  const waMsg = buildCredentialsMessage(name, username, password);
+  document.getElementById('adm-new-wa-link').href =
+    'https://wa.me/' + (waDigits ? '55' + waDigits : '') + '?text=' + encodeURIComponent(waMsg);
+  document.getElementById('adm-created-box').classList.remove('hidden');
+}
+
+function copyAdminGeneratedCreds() {
+  if (!lastAdminCreds) return;
+  const msg = buildCredentialsMessage(lastAdminCreds.name, lastAdminCreds.username, lastAdminCreds.password);
+  navigator.clipboard?.writeText(msg).then(() => showToast('Credenciais copiadas!')).catch(() => {});
+}
+
+function sendAdminCredentialsWA(name, phone, username, password) {
+  const waDigits = digits(phone);
+  const msg = buildCredentialsMessage(name, username, password);
+  window.open('https://wa.me/' + (waDigits ? '55' + waDigits : '') + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ===================== RECONHECIMENTO DE VOZ (ANDROID + IPHONE/iOS FIX) =====================
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 let recognition = null;
 let isListening = false;
+let isVoiceStopping = false;
 let voiceTranscript = '';
+let voiceSessionCounter = 0;
+let activeVoiceSessionId = 0;
+let voiceStopTimer = null;
+let voiceStartWatchdog = null;
+let iosForceSingleUtterance = false;
+let discardVoiceOnEnd = false;
 
 function getSpeechConstructor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
 
-function cleanupRecognition() {
-  if (recognition) {
-    try {
-      recognition.onstart = null;
-      recognition.onresult = null;
-      recognition.onerror = null;
-      recognition.onend = null;
-      recognition.onspeechend = null;
-      recognition.abort();
-    } catch(e) {}
-    recognition = null;
-  }
-}
-
 function initSpeechRecognition() {
-  // Apenas checa disponibilidade sem manter instância inativa
   return getSpeechConstructor();
 }
 
+function detachRecognition(rec) {
+  if (!rec) return;
+  try {
+    rec.onstart = null;
+    rec.onresult = null;
+    rec.onerror = null;
+    rec.onend = null;
+    rec.onspeechend = null;
+  } catch {}
+}
+
+function clearVoiceTimers() {
+  if (voiceStopTimer) { clearTimeout(voiceStopTimer); voiceStopTimer = null; }
+  if (voiceStartWatchdog) { clearTimeout(voiceStartWatchdog); voiceStartWatchdog = null; }
+}
+
+function resetVoiceUIIdle() {
+  isListening = false;
+  isVoiceStopping = false;
+  updateVoiceUI(false);
+  const status = document.getElementById('modal-voice-status');
+  if (status) status.textContent = 'Toque no botão para gravar por voz.';
+  const preview = document.getElementById('voice-live-preview');
+  if (preview) { preview.textContent = ''; preview.classList.add('hidden'); }
+}
+
+function cancelVoiceOnModalClose() {
+  clearVoiceTimers();
+  activeVoiceSessionId = ++voiceSessionCounter;
+  discardVoiceOnEnd = true;
+  const oldRec = recognition;
+  recognition = null;
+  isListening = false;
+  isVoiceStopping = false;
+  if (oldRec) {
+    // No iOS, usar stop() em vez de abort() evita travar a sessão de áudio na regravação
+    try { oldRec.stop(); } catch {}
+    detachRecognition(oldRec);
+  }
+  updateVoiceUI(false);
+}
+
 function toggleVoice() {
+  if (isVoiceStopping) {
+    showToast('Finalizando áudio anterior...');
+    return;
+  }
   if (isListening) {
     stopVoice();
   } else {
@@ -2422,83 +3789,151 @@ function startVoice() {
     return;
   }
 
-  // Aborta qualquer gravação anterior e limpa listeners
-  cleanupRecognition();
+  clearVoiceTimers();
+  discardVoiceOnEnd = false;
+  isVoiceStopping = false;
   voiceTranscript = '';
-  isListening = false;
+
+  // Desacopla qualquer instância antiga SEM chamar abort() (crítico para regravação no iPhone)
+  if (recognition) {
+    const stale = recognition;
+    recognition = null;
+    detachRecognition(stale);
+    try { stale.stop(); } catch {}
+  }
+
+  const sid = ++voiceSessionCounter;
+  activeVoiceSessionId = sid;
 
   const status = document.getElementById('modal-voice-status');
   if (status) status.textContent = '🎤 Abrindo microfone...';
+  const preview = document.getElementById('voice-live-preview');
+  if (preview) { preview.textContent = ''; preview.classList.add('hidden'); }
 
   try {
     const rec = new SpeechConstructor();
     rec.lang = 'pt-BR';
-    rec.continuous = true;
+    rec.continuous = IS_IOS ? !iosForceSingleUtterance : true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
+    let started = false;
+    let ended = false;
+
+    const finishSession = () => {
+      if (ended || sid !== activeVoiceSessionId) return;
+      ended = true;
+      clearVoiceTimers();
+      isListening = false;
+      isVoiceStopping = false;
+      detachRecognition(rec);
+      if (recognition === rec) recognition = null;
+      updateVoiceUI(false);
+
+      if (discardVoiceOnEnd) return;
+
+      const textToParse = (voiceTranscript || '').trim();
+      if (textToParse) {
+        parseVoiceTranscript(textToParse);
+      } else {
+        showToast('Nenhum áudio detectado. Fale perto do microfone.');
+        if (status) status.textContent = 'Toque no botão para gravar por voz.';
+      }
+    };
+
     rec.onstart = function() {
+      if (sid !== activeVoiceSessionId) return;
+      started = true;
+      clearTimeout(voiceStartWatchdog);
       isListening = true;
       updateVoiceUI(true);
-      const s = document.getElementById('modal-voice-status');
-      if (s) s.textContent = '🎤 Microfone ativo! Pode falar...';
+      if (status) status.textContent = '🎤 Microfone ativo! Pode falar...';
     };
 
     rec.onresult = function(event) {
-      let text = '';
+      if (sid !== activeVoiceSessionId) return;
+      started = true;
+      clearTimeout(voiceStartWatchdog);
+
+      let combined = '';
       for (let i = 0; i < event.results.length; i++) {
-        text += ' ' + event.results[i][0].transcript;
+        const chunk = (event.results[i][0] && event.results[i][0].transcript) || '';
+        if (chunk.trim()) combined += ' ' + chunk.trim();
       }
-      voiceTranscript = text.replace(/\s+/g, ' ').trim();
-      const s = document.getElementById('modal-voice-status');
-      if (s && voiceTranscript) {
-        const preview = voiceTranscript.length > 50 ? '...' + voiceTranscript.slice(-50) : voiceTranscript;
-        s.textContent = '🎤 Ouvindo: "' + preview + '"';
-      }
-    };
-
-    rec.onerror = function(event) {
-      console.warn('Speech error:', event.error);
-      if (event.error === 'not-allowed') {
-        showToast('Permissão de microfone negada. Permita o microfone no navegador.');
-        isListening = false;
-        updateVoiceUI(false);
-        cleanupRecognition();
-      } else if (event.error === 'network') {
-        showToast('Erro de rede no reconhecimento de voz.');
-        isListening = false;
-        updateVoiceUI(false);
-        cleanupRecognition();
-      } else if (event.error !== 'no-speech') {
-        isListening = false;
-        updateVoiceUI(false);
-        cleanupRecognition();
-      }
-    };
-
-    rec.onend = function() {
-      // Disparado quando o navegador finaliza por conta própria (ex: silêncio prolongado)
-      if (isListening) {
-        isListening = false;
-        updateVoiceUI(false);
-        const textToParse = (voiceTranscript || '').trim();
-        cleanupRecognition();
-        if (textToParse) {
-          parseVoiceTranscript(textToParse);
-        } else {
-          const s = document.getElementById('modal-voice-status');
-          if (s) s.textContent = 'Toque no botão para gravar por voz.';
+      const cleaned = combined.replace(/\s+/g, ' ').trim();
+      // Nunca sobrescreve transcrição válida com string vazia emitida pelo Safari ao parar
+      if (cleaned) {
+        voiceTranscript = cleaned;
+        if (preview) {
+          preview.textContent = '"' + voiceTranscript + '"';
+          preview.classList.remove('hidden');
+        }
+        if (status) {
+          const shortPrev = voiceTranscript.length > 42 ? '...' + voiceTranscript.slice(-42) : voiceTranscript;
+          status.textContent = '🎤 Ouvindo: "' + shortPrev + '"';
         }
       }
     };
 
+    rec.onerror = function(event) {
+      if (sid !== activeVoiceSessionId) return;
+      console.warn('Speech error:', event.error);
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        clearVoiceTimers();
+        isListening = false;
+        isVoiceStopping = false;
+        detachRecognition(rec);
+        recognition = null;
+        updateVoiceUI(false);
+        showToast('Permissão de microfone negada. Libere nas configurações do navegador.');
+      } else if (event.error === 'network') {
+        clearVoiceTimers();
+        isListening = false;
+        isVoiceStopping = false;
+        detachRecognition(rec);
+        recognition = null;
+        updateVoiceUI(false);
+        showToast('Erro de rede no reconhecimento de voz.');
+      } else if (event.error === 'audio-capture') {
+        clearVoiceTimers();
+        isListening = false;
+        isVoiceStopping = false;
+        detachRecognition(rec);
+        recognition = null;
+        updateVoiceUI(false);
+        showToast('Microfone ocupado. Toque novamente para gravar.');
+      }
+      // 'no-speech' e 'aborted' deixam o fluxo seguir para onend normalmente
+    };
+
+    rec.onend = function() {
+      finishSession();
+    };
+
     recognition = rec;
     rec.start();
-  } catch(e) {
+
+    // Watchdog: se iPhone travar na inicialização da regravação, recupera limpo sem abort()
+    voiceStartWatchdog = setTimeout(() => {
+      if (!started && sid === activeVoiceSessionId && !ended) {
+        if (IS_IOS) iosForceSingleUtterance = true;
+        detachRecognition(rec);
+        try { rec.stop(); } catch {}
+        if (recognition === rec) recognition = null;
+        isListening = false;
+        isVoiceStopping = false;
+        updateVoiceUI(false);
+        if (status) status.textContent = 'Toque novamente para gravar por voz.';
+        showToast('Microfone reiniciado. Toque para gravar.');
+      }
+    }, 3500);
+  } catch (e) {
     console.error('Erro ao iniciar reconhecimento de voz:', e);
+    clearVoiceTimers();
     isListening = false;
+    isVoiceStopping = false;
+    recognition = null;
     updateVoiceUI(false);
-    cleanupRecognition();
     showToast('Não foi possível iniciar o microfone. Toque novamente.');
   }
 }
@@ -2510,60 +3945,63 @@ function stopVoice() {
   }
 
   isListening = false;
-  updateVoiceUI(false);
+  isVoiceStopping = true;
+  updateVoiceUI(false, true);
+
   const status = document.getElementById('modal-voice-status');
   if (status) status.textContent = '⏳ Processando o que você falou...';
 
   const recInstance = recognition;
-  let finalized = false;
-
-  const finalize = () => {
-    if (finalized) return;
-    finalized = true;
-    const textToParse = (voiceTranscript || '').trim();
-    cleanupRecognition();
-    if (textToParse) {
-      parseVoiceTranscript(textToParse);
-    } else {
-      showToast('Nenhum áudio detectado. Fale perto do microfone e tente novamente.');
-      if (status) status.textContent = 'Toque no botão para gravar por voz.';
-    }
-  };
+  const sid = activeVoiceSessionId;
 
   if (recInstance) {
     try {
-      recInstance.onend = function() {
-        finalize();
-      };
       recInstance.stop();
-      // Timeout seguro se o navegador atrasar o disparo de onend
-      setTimeout(finalize, 450);
-    } catch(e) {
-      finalize();
-    }
+    } catch {}
+    // No iOS, onend pode levar ~1s para entregar o resultado final; aguarda sem chamar abort()
+    const waitMs = IS_IOS ? 2200 : 1000;
+    voiceStopTimer = setTimeout(() => {
+      if (sid !== activeVoiceSessionId || !isVoiceStopping) return;
+      isVoiceStopping = false;
+      detachRecognition(recInstance);
+      if (recognition === recInstance) recognition = null;
+      updateVoiceUI(false);
+      const textToParse = (voiceTranscript || '').trim();
+      if (textToParse) {
+        parseVoiceTranscript(textToParse);
+      } else {
+        showToast('Nenhum áudio detectado. Fale perto do microfone.');
+        if (status) status.textContent = 'Toque no botão para gravar por voz.';
+      }
+    }, waitMs);
   } else {
-    finalize();
+    isVoiceStopping = false;
+    updateVoiceUI(false);
   }
 }
 
-function updateVoiceUI(listening) {
+function updateVoiceUI(listening, stopping = false) {
   const btn = document.getElementById('single-mic-btn');
   const icon = document.getElementById('single-mic-icon');
   const text = document.getElementById('single-mic-text');
   const status = document.getElementById('modal-voice-status');
   if (!btn) return;
 
-  if (listening) {
+  if (stopping) {
+    btn.className = 'w-full py-3.5 px-4 rounded-xl bg-amber-600 text-white font-bold text-sm shadow transition-all flex items-center justify-center gap-2.5 opacity-90';
+    if (icon) icon.className = 'fa-solid fa-spinner fa-spin text-base';
+    if (text) text.textContent = 'Finalizando áudio...';
+  } else if (listening) {
     btn.className = 'w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow mic-pulsing transition-all active:scale-[0.98] flex items-center justify-center gap-2.5';
     if (icon) icon.className = 'fa-solid fa-stop text-base';
     if (text) text.textContent = 'Parar e preencher campos';
     if (status && !voiceTranscript) {
-      status.textContent = '🎤 Gravando... Ao terminar de falar, toque no botão vermelho.';
+      status.textContent = '🎤 Gravando... Ao terminar, toque no botão vermelho.';
     }
   } else {
     btn.className = 'w-full py-3.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow transition-all active:scale-[0.98] flex items-center justify-center gap-2.5';
     if (icon) icon.className = 'fa-solid fa-microphone text-base';
-    if (text) text.textContent = 'Gravar orçamento por voz';
+    if (text) text.textContent = voiceTranscript ? 'Regravar orçamento por voz' : 'Gravar orçamento por voz';
   }
 }
 
@@ -2572,7 +4010,6 @@ function parseVoiceTranscript(text) {
   const original = text.trim();
   if (!original) return;
 
-  // 1. Limpeza total de qualquer resíduo anterior
   document.getElementById('f-nome').value = '';
   document.getElementById('f-telefone').value = '';
   document.getElementById('f-endereco').value = '';
@@ -2581,9 +4018,7 @@ function parseVoiceTranscript(text) {
 
   const normalized = original.normalize('NFD').replace(/\p{M}/gu, '');
 
-  // 2. Extração Segura de Telefone / WhatsApp
   let phoneDigits = '';
-  // Procura padrão como "telefone 11 98888 7777" ou palavras como "nove oito um dois..."
   const phoneSectionMatch = normalized.match(/(?:telefone|celular|whatsapp|whats|contato|fone)\s*(?:e|eh|:)?\s*([a-z0-9\s().-]{7,30})/i);
   let rawPhoneCandidate = phoneSectionMatch ? phoneSectionMatch[1] : '';
   if (!rawPhoneCandidate) {
@@ -2602,48 +4037,35 @@ function parseVoiceTranscript(text) {
       cleanPhoneStr = cleanPhoneStr.replace(new RegExp('\\b' + w + '\\b', 'g'), d);
     }
     const digitsOnly = cleanPhoneStr.replace(/\D/g, '');
-    if (digitsOnly.length >= 8) {
-      phoneDigits = digitsOnly.slice(0, 11);
-    }
+    if (digitsOnly.length >= 8) phoneDigits = digitsOnly.slice(0, 11);
   }
 
-  // 3. Extração de Nome
   let clientName = '';
   const nameMatch = normalized.match(/(?:orcamento\s+(?:para\s+)?(?:o\s+|a\s+)?(?:cliente\s+)?|cliente\s+(?:e|eh|se\s+chama)?|nome\s+(?:do\s+cliente\s+)?(?:e|eh)?)\s*([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|endereco|rua|avenida|servico|aparelho|mao|material|valor)|$)/i);
   if (nameMatch && nameMatch[1]) {
     clientName = nameMatch[1].trim();
   } else {
-    // Tenta pegar o começo antes das palavras-chave
     const firstStopMatch = normalized.match(/^([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|endereco|rua|avenida|servico|aparelho|instalacao|split|ar\s+condicionado|mao|material|valor)|$)/i);
     if (firstStopMatch && firstStopMatch[1]) {
       clientName = firstStopMatch[1].replace(/^(?:orcamento\s+(?:para\s+)?|cliente\s+)/i, '').trim();
     }
   }
-  // Remove termos parasitas
   clientName = clientName.replace(/^(?:de|do|da|o|a|e|eh)\s+/i, '').trim();
 
-  // 4. Extração de Endereço
   let address = '';
   const addressMatch = normalized.match(/(?:endereco|local(?:\s+da\s+instalacao)?|rua|avenida|av\.?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:telefone|celular|whatsapp|servico|aparelho|split|ar\s+condicionado|mao|material|valor)|$)/i);
-  if (addressMatch && addressMatch[1]) {
-    address = addressMatch[1].trim();
-  }
+  if (addressMatch && addressMatch[1]) address = addressMatch[1].trim();
 
-  // 5. Extração de Aparelho / Serviço
   let service = '';
   const serviceMatch = normalized.match(/(?:servico|aparelho|descricao(?:\s+do\s+servico)?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:mao|material|materiais|pecas|valor|preco|total)|$)/i);
   if (serviceMatch && serviceMatch[1]) {
     service = serviceMatch[1].trim();
   } else {
     const directSvc = normalized.match(/\b(?:instalacao\s+de\s+[a-z0-9\s]+|split\s+[a-z0-9\s]+|ar\s+condicionado\s+[a-z0-9\s]+|higienizacao\s+[a-z0-9\s]+|manutencao\s+[a-z0-9\s]+|carga\s+de\s+gas)/i);
-    if (directSvc) {
-      service = directSvc[0].trim();
-    }
+    if (directSvc) service = directSvc[0].trim();
   }
-  // Higieniza termos de gatilho
   service = service.replace(/^(?:descricao\s*(?:do\s+servico)?|servico|aparelho|de|do|da|e|eh)\s*[:\-]?\s*/i, '').trim();
 
-  // 6. Conversão de Números Falados
   function spokenNumber(value) {
     if (!value) return 0;
     const dig = value.match(/\d+(?:[.,]\d+)?/);
@@ -2666,36 +4088,29 @@ function parseVoiceTranscript(text) {
   const numWordsList = ['quatrocentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos', 'quinhentos', 'trezentos', 'dezesseis', 'dezessete', 'cinquenta', 'duzentos', 'quatorze', 'dezenove', 'quarenta', 'sessenta', 'catorze', 'dezoito', 'setenta', 'oitenta', 'noventa', 'trinta', 'quinze', 'quatro', 'vinte', 'treze', 'cento', 'cinco', 'onze', 'doze', 'zero', 'dois', 'duas', 'tres', 'seis', 'sete', 'oito', 'nove', 'cem', 'mil', 'uma', 'dez', 'um'];
   const numRegexStr = '(\\d+(?:[.,]\\d+)?|\\b(?:' + numWordsList.join('|') + ')\\b(?:\\s+(?:e\\s+)?\\b(?:' + numWordsList.join('|') + ')\\b)*)';
 
-  // 7. Extração de Mão de Obra e Materiais
-  const maoObraRegex = new RegExp('mao(?:\\s*de)?\\s*obra\\s*(?:e|eh|por|de|no valor de|custa|fica)?\\s*' + numRegexStr + '\\s*(?:reais?|r\\$)?', 'i');
-  const maoObraMatch = normalized.match(maoObraRegex);
+  const maoObraMatch = normalized.match(new RegExp('mao(?:\\s*de)?\\s*obra\\s*(?:e|eh|por|de|no valor de|custa|fica)?\\s*' + numRegexStr + '\\s*(?:reais?|r\\$)?', 'i'));
   if (maoObraMatch) {
     const val = spokenNumber(maoObraMatch[1]);
     if (val > 0) itemRows.push({ id: genItemRowId(), desc: 'Mão de Obra', val: val.toString() });
   }
 
-  const matRegex = new RegExp('(?:materiais?|material|pecas?|tubulacao)\\s*(?:e|eh|por|de|no valor de|custa|fica)?\\s*' + numRegexStr + '\\s*(?:reais?|r\\$)?', 'i');
-  const matMatch = normalized.match(matRegex);
+  const matMatch = normalized.match(new RegExp('(?:materiais?|material|pecas?|tubulacao)\\s*(?:e|eh|por|de|no valor de|custa|fica)?\\s*' + numRegexStr + '\\s*(?:reais?|r\\$)?', 'i'));
   if (matMatch) {
     const val = spokenNumber(matMatch[1]);
     if (val > 0) itemRows.push({ id: genItemRowId(), desc: 'Materiais', val: val.toString() });
   }
 
-  // Fallback: se nenhum item de mão de obra ou material foi especificado, busca valores no texto
   if (itemRows.length === 0) {
     const valMatches = [...normalized.matchAll(new RegExp('(?:valor|total|fica|custa|por)\\s*' + numRegexStr, 'gi'))];
-    if (valMatches.length > 0) {
-      valMatches.forEach((vm, i) => {
-        const v = spokenNumber(vm[1]);
-        if (v > 0) {
-          const desc = i === 0 ? (service || 'Instalação / Mão de Obra') : 'Materiais';
-          itemRows.push({ id: genItemRowId(), desc: titleCase(desc), val: v.toString() });
-        }
-      });
-    }
+    valMatches.forEach((vm, i) => {
+      const v = spokenNumber(vm[1]);
+      if (v > 0) {
+        const desc = i === 0 ? (service || 'Instalação / Mão de Obra') : 'Materiais';
+        itemRows.push({ id: genItemRowId(), desc: titleCase(desc), val: v.toString() });
+      }
+    });
   }
 
-  // Se ainda estiver vazio, procura qualquer número que represente valor em Reais
   if (itemRows.length === 0) {
     const anyNumMatch = [...normalized.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:reais|r\$)/gi)];
     anyNumMatch.forEach((vm, i) => {
@@ -2707,24 +4122,19 @@ function parseVoiceTranscript(text) {
     });
   }
 
-  // Garante pelo menos 1 linha
   if (itemRows.length === 0) {
     addItemRow(service || 'Instalação / Manutenção de Ar', '');
   }
 
-  // 8. Preenche na interface
   if (clientName) document.getElementById('f-nome').value = titleCase(clientName);
-  if (phoneDigits) {
-    document.getElementById('f-telefone').value = formatPhoneString(phoneDigits);
-  }
+  if (phoneDigits) document.getElementById('f-telefone').value = formatPhoneString(phoneDigits);
   if (address) document.getElementById('f-endereco').value = titleCase(address);
   if (service) document.getElementById('f-aparelho').value = titleCase(service);
 
   renderItemRows();
   showToast('Orçamento preenchido por voz com sucesso!');
-
   const status = document.getElementById('modal-voice-status');
-  if (status) status.textContent = '✅ Campos preenchidos! Confira e toque em Salvar e Gerar PDF.';
+  if (status) status.textContent = '✅ Preenchido! Confira ou toque em Regravar.';
 }
 
 // ===================== HELPERS =====================
@@ -2734,8 +4144,7 @@ function formatBRL(v) {
 
 function formatDate(iso) {
   if (!iso) return '';
-  const d = new Date(iso);
-  return d.toLocaleDateString('pt-BR');
+  return new Date(iso).toLocaleDateString('pt-BR');
 }
 
 function genId() {
@@ -2755,7 +4164,7 @@ function titleCase(s) {
 }
 
 let toastTimer;
-function showToast(msg, duration = 2500) {
+function showToast(msg, duration = 2600) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.remove('hidden');
@@ -2764,14 +4173,8 @@ function showToast(msg, duration = 2500) {
 }
 
 // ===================== SERVIÇOS =====================
-let servicos = [];
-
-function loadServicos() {
-  try { servicos = JSON.parse(localStorage.getItem('ar_servicos') || '[]'); } catch(e) { servicos = []; }
-}
-
 function saveServicos() {
-  localStorage.setItem('ar_servicos', JSON.stringify(servicos));
+  saveData();
 }
 
 function addServico() {
@@ -2849,7 +4252,6 @@ function renderServicos() {
 function useServico(id) {
   const s = servicos.find(x => x.id === id);
   if (!s) return;
-  // Abre o modal de novo orçamento e adiciona o serviço como item
   openQuoteModal();
   addItemRow(s.nome, s.valor);
   showToast('Serviço "' + s.nome + '" adicionado ao orçamento!');
@@ -2889,14 +4291,11 @@ function pickServico(id) {
 
 // ===================== STARTUP =====================
 document.addEventListener('DOMContentLoaded', () => {
-  // Seed an item row on modal open
   renderItemRows();
   init();
 
-  // Register service worker com atualização forçada
   if ('serviceWorker' in navigator) {
-    const swFile = 'service-worker.js';
-    navigator.serviceWorker.register(swFile).then(reg => {
+    navigator.serviceWorker.register('service-worker.js').then(reg => {
       reg.update().catch(() => {});
     }).catch(() => {
       navigator.serviceWorker.register('sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});

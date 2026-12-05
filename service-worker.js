@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar-no-preco-v4';
+const CACHE_NAME = 'ar-no-preco-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,6 +27,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('supabase-config.js') || url.hostname.endsWith('supabase.co')) return;
 
   // Para navegação / páginas HTML, prioriza rede para garantir versão mais recente
   if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
