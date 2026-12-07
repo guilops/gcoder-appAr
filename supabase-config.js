@@ -6,6 +6,6 @@
 // ============================================================================
 window.AR_SUPABASE_CONFIG = {
   url: 'https://mpmpjpkzpzsbzclfnsie.supabase.co',
-  anonKey: '',
-  ownerWhatsapp: '' // Opcional: 55 + DDD + número (ex: 5511999999999)
+  anonKey: 'sb_publishable_TgjH6BbPpcYPeWqq3Sh6mw_vMbuTQZ3',
+  ownerWhatsapp: '5511953687653' // Opcional: 55 + DDD + número (ex: 5511999999999)
 };
