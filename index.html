@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0f766e">
   <meta name="description" content="Crie orçamentos profissionais de ar-condicionado por voz ou manualmente.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ar no Preço">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Ar no Preço Certo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -189,12 +194,12 @@
       </form>
     </div>
 
-    <!-- Rodapé do Login: Oferta Vitalícia R$ 29,90 -->
+    <!-- Rodapé do Login: Oferta Vitalícia R$ 19,90 (Promoção Limitada) -->
     <div class="px-5 pb-5 pt-3 border-t border-slate-100 text-center bg-gradient-to-b from-white to-amber-50/50">
-      <p class="text-[11px] text-slate-500 mb-1.5">Ainda não tem acesso liberado?</p>
+      <p class="text-[11px] text-amber-700 font-bold mb-1.5">🔥 Promoção por tempo limitado • Pagamento único</p>
       <button type="button" onclick="openViewFromLogin('licenca')" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
         <i class="fa-solid fa-crown text-amber-100"></i>
-        <span>Acesso Vitalício por R$ 29,90 (Pagamento Único)</span>
+        <span>Promoção Limitada: R$ 19,90 (Vitalício)</span>
       </button>
     </div>
   </div>
@@ -210,7 +215,7 @@
       <span class="truncate">Modo Demo (Resultados Mockados)</span>
     </div>
     <button onclick="openView('licenca')" class="bg-white text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs hover:bg-amber-50 active:scale-95 transition shrink-0 flex items-center gap-1">
-      <i class="fa-solid fa-crown text-amber-600"></i> Vitalício R$ 29,90
+      <i class="fa-solid fa-crown text-amber-600"></i> Promo R$ 19,90
     </button>
   </div>
 
@@ -655,7 +660,7 @@
       </button>
     </div>
 
-    <!-- ===== VIEW: ADQUIRIR LICENÇA FULL (ACESSO VITALÍCIO R$ 29,90) ===== -->
+    <!-- ===== VIEW: ADQUIRIR LICENÇA FULL (ACESSO VITALÍCIO R$ 19,90 - PROMOÇÃO LIMITADA) ===== -->
     <div id="view-licenca" class="hidden p-4 space-y-4 fade-up">
       <div class="flex items-center gap-3">
         <button onclick="goBack()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-slate-600">
@@ -663,7 +668,7 @@
         </button>
         <div>
           <h2 class="text-lg font-extrabold text-slate-800">Acesso Vitalício Completo</h2>
-          <p class="text-xs text-slate-500">Pague uma única vez • Sem mensalidades • Seu para sempre</p>
+          <p class="text-xs text-slate-500">Promoção por tempo limitado • Pagamento único • Sem mensalidades</p>
         </div>
       </div>
 
@@ -672,16 +677,16 @@
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
         <div class="relative z-10 space-y-3">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-black uppercase tracking-wider backdrop-blur-xs">
-            <i class="fa-solid fa-infinity text-amber-200"></i> ACESSO VITALÍCIO • SEM MENSALIDADE
+            <i class="fa-solid fa-bolt text-amber-200"></i> PROMOÇÃO POR PREÇO LIMITADO • VITALÍCIO
           </div>
           <h3 class="text-2xl font-black leading-tight">Feche mais serviços com orçamentos profissionais</h3>
           <p class="text-xs text-amber-50 leading-relaxed">
-            Pague apenas <strong>R$ 29,90 uma única vez</strong> e tenha acesso vitalício com seu próprio usuário e senha: PDF timbrado real, sua logo, CNPJ, reconhecimento de voz ilimitado, envio direto no WhatsApp e nuvem!
+            Aproveite a <strong>promoção por preço limitado</strong>: pague apenas <strong>R$ 19,90 uma única vez</strong> e tenha acesso vitalício com seu próprio usuário e senha: PDF timbrado real, sua logo, CNPJ, reconhecimento de voz ilimitado, envio direto no WhatsApp e nuvem!
           </p>
           <div class="pt-2 flex flex-wrap items-baseline gap-2">
-            <span class="text-xs text-amber-100 font-semibold">Pagamento único:</span>
-            <span class="text-3xl font-black text-white">R$ 29,90</span>
-            <span class="bg-emerald-400/25 border border-emerald-200/40 text-emerald-50 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Acesso Vitalício</span>
+            <span class="text-xs text-amber-100 font-semibold">Promoção limitada:</span>
+            <span class="text-3xl font-black text-white">R$ 19,90</span>
+            <span class="bg-emerald-400/25 border border-emerald-200/40 text-emerald-50 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Preço Promocional</span>
           </div>
         </div>
       </div>
@@ -721,7 +726,7 @@
           </div>
           <div>
             <p class="font-extrabold text-slate-800 text-sm">Ativação Automática via Pix</p>
-            <p class="text-xs text-emerald-700">Valor único vitalício: <strong>R$ 29,90</strong></p>
+            <p class="text-xs text-emerald-700">Promoção por preço limitado: <strong>R$ 19,90</strong> (único)</p>
           </div>
         </div>
 
@@ -771,10 +776,10 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-center">
-            <p class="text-[11px] font-bold text-slate-700">Pix Copia e Cola (R$ 29,90 • Guilherme Lopes)</p>
+            <p class="text-[11px] font-bold text-slate-700">Pix Copia e Cola (R$ 19,90 promo limitada • Guilherme Lopes)</p>
             <img id="act-qr-img" src="" alt="QR Code Pix" class="w-36 h-36 mx-auto rounded-xl border border-slate-200 bg-white p-1 hidden">
             <button type="button" onclick="copiarPixCopiaCola()" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-copy"></i> Copiar Pix Copia e Cola (R$ 29,90)
+              <i class="fa-solid fa-copy"></i> Copiar Pix Copia e Cola (R$ 19,90)
             </button>
           </div>
 
@@ -1179,13 +1184,13 @@
           <span class="text-xs font-black text-amber-900 flex items-center gap-1.5">
             <i class="fa-solid fa-crown text-amber-500"></i> Desbloquear Orçamento Real
           </span>
-          <span class="text-[10px] bg-amber-200 text-amber-900 font-extrabold px-2 py-0.5 rounded">R$ 29,90 • Vitalício</span>
+          <span class="text-[10px] bg-amber-200 text-amber-900 font-extrabold px-2 py-0.5 rounded">Promo R$ 19,90</span>
         </div>
         <p class="text-[11px] text-amber-800 leading-tight">
-          Na versão demo, todos os valores, itens e PDF gerados são fictícios para teste. Libere seu <strong>Acesso Vitalício</strong> por apenas <strong>R$ 29,90</strong> (pagamento único) para gerar orçamentos reais!
+          Na versão demo, todos os valores, itens e PDF gerados são fictícios para teste. Aproveite a <strong>promoção por preço limitado</strong>: libere seu <strong>Acesso Vitalício</strong> por apenas <strong>R$ 19,90</strong> (pagamento único) para gerar orçamentos reais!
         </p>
         <button onclick="closeResultModal(); openView('licenca');" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition active:scale-95 flex items-center justify-center gap-1.5 shadow-xs">
-          <i class="fa-solid fa-qrcode"></i> Liberar Acesso Vitalício (R$ 29,90)
+          <i class="fa-solid fa-qrcode"></i> Promoção Limitada: Liberar (R$ 19,90)
         </button>
       </div>
 
@@ -1229,7 +1234,7 @@
 const PIX_CPF_KEY = '42298943842';
 const PIX_CPF_FORMATTED = '422.989.438-42';
 const PIX_BENEFICIARY = 'Guilherme Lopes';
-const LIFETIME_PRICE = 29.90;
+const LIFETIME_PRICE = 19.90;
 
 const MOCK_QUOTE_DATA = Object.freeze({
   tecnicoNome: 'ClimaTech Demonstração',
@@ -1890,7 +1895,7 @@ function copiarPixCopiaCola() {
   const brCode = buildPixBrCode(txid);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(brCode).then(() => {
-      showToast('Pix Copia e Cola (R$ 29,90) copiado!');
+      showToast('Pix Copia e Cola (R$ 19,90) copiado!');
     }).catch(() => {
       prompt('Copie o código Pix Copia e Cola:', brCode);
     });
@@ -2082,7 +2087,7 @@ function enviarComprovantePix() {
   const code = activeActivationRequest ? activeActivationRequest.requestCode : '';
   const name = activeActivationRequest ? activeActivationRequest.customerName : '';
   const ownerWa = serverConfig.ownerWhatsapp ? serverConfig.ownerWhatsapp : '';
-  let msg = `Olá Guilherme! Fiz o Pix de R$ 29,90 referente ao *Acesso Vitalício* do App Ar no Preço Certo.`;
+  let msg = `Olá Guilherme! Fiz o Pix promocional de R$ 19,90 referente ao *Acesso Vitalício* do App Ar no Preço Certo.`;
   if (code) msg += `\n\n🔑 *Código de Ativação:* ${code}`;
   if (name) msg += `\n👤 *Nome:* ${name}`;
   msg += `\n\nSegue meu comprovante em anexo para liberação do meu acesso!`;
@@ -3111,7 +3116,7 @@ function sendWhatsApp() {
     });
     demoMsg += `\n💰 *Total: ${formatBRL(MOCK_QUOTE_DATA.total)}*\n\n`;
     demoMsg += `🚀 *LIBERE O ACESSO VITALÍCIO COMPLETO:*\n`;
-    demoMsg += `Pagamento único de *R$ 29,90* via Pix CPF *${PIX_CPF_KEY}* (${PIX_BENEFICIARY}).`;
+    demoMsg += `Pagamento único promocional (preço limitado) de *R$ 19,90* via Pix CPF *${PIX_CPF_KEY}* (${PIX_BENEFICIARY}).`;
     window.open('https://wa.me/?text=' + encodeURIComponent(demoMsg), '_blank');
     showToast('Prévia demo aberta no WhatsApp!');
     return;
@@ -3266,7 +3271,7 @@ function generatePDF(quote) {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(7.5);
         doc.setTextColor(254, 243, 199);
-        doc.text('PROPOSTA DEMO  -  ACESSO VITALICIO POR R$ 29,90 VIA PIX', margin + 29, 30);
+        doc.text('PROPOSTA DEMO  -  PROMOCAO LIMITADA R$ 19,90 VITALICIO VIA PIX', margin + 29, 30);
       }
     };
 
@@ -3415,7 +3420,7 @@ function generatePDF(quote) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(180, 83, 9);
-      doc.text('GOSTOU? LIBERE SEU ACESSO VITALICIO POR APENAS R$ 29,90!', margin + 6, y + 7);
+      doc.text('PROMOCAO POR PRECO LIMITADO: ACESSO VITALICIO POR R$ 19,90!', margin + 6, y + 7);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(146, 64, 14);
@@ -4294,11 +4299,38 @@ document.addEventListener('DOMContentLoaded', () => {
   renderItemRows();
   init();
 
+  // Atalhos do manifest (shortcuts) e compartilhamento (share_target)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get('view');
+    const actionParam = params.get('action');
+    const sharedText = [params.get('title'), params.get('text'), params.get('url')].filter(Boolean).join(' ').trim();
+    if (viewParam && ['orcamentos','meus-dados','pagamento','servicos','licenca'].includes(viewParam)) {
+      if (viewParam === 'licenca') openViewFromLogin('licenca');
+      else setTimeout(() => { if (authMode !== 'none') openView(viewParam); }, 300);
+    } else if (actionParam === 'novo' && typeof openCreateSheet === 'function') {
+      setTimeout(() => { if (authMode !== 'none') openCreateSheet(); }, 400);
+    } else if (sharedText) {
+      setTimeout(() => {
+        const area = document.getElementById('voice-raw-text') || document.getElementById('inp-obs');
+        if (area) area.value = sharedText;
+      }, 400);
+    }
+  } catch {}
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('service-worker.js').then(reg => {
       reg.update().catch(() => {});
+      if ('periodicSync' in reg) {
+        reg.periodicSync.register('ar-periodic-refresh', { minInterval: 24 * 60 * 60 * 1000 }).catch(() => {});
+      }
     }).catch(() => {
       navigator.serviceWorker.register('sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
+    });
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.data && event.data.type === 'AR_SYNC_NOW' && typeof isFullMode === 'function' && isFullMode()) {
+        if (typeof pushWorkspaceToCloud === 'function') pushWorkspaceToCloud().catch(() => {});
+      }
     });
   }
 });

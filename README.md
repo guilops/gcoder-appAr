@@ -1,6 +1,6 @@
 # Ar no Preço Certo
 
-Aplicativo web / PWA para geração de orçamentos de climatização por voz ou manual, com PDF profissional, envio direto no WhatsApp, modo demonstração 100% mockado, fluxo automatizado de ativação via Pix (R$ 29,90 Acesso Vitalício), painel administrativo e trava de sessão única.
+Aplicativo web / PWA para geração de orçamentos de climatização por voz ou manual, com PDF profissional, envio direto no WhatsApp, modo demonstração 100% mockado, fluxo automatizado de ativação via Pix (R$ 19,90 promoção por preço limitado — Acesso Vitalício), painel administrativo e trava de sessão única.
 
 ## Opção 1 — 100% Estático no GitHub Pages com Supabase (Recomendado para GitHub Pages)
 

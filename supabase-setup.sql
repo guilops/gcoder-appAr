@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public.activation_requests (
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   desired_username TEXT NOT NULL DEFAULT '',
-  pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 29.90,
+  pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 19.90,
   status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'approved' | 'rejected'
   issued_username TEXT,
   issued_password_enc TEXT,
@@ -202,7 +202,7 @@ BEGIN
       'type', 'CPF',
       'key', '42298943842',
       'beneficiary', 'Guilherme Lopes',
-      'price', 29.90
+      'price', 19.90
     )
   );
 END;
@@ -460,7 +460,7 @@ BEGIN
 END;
 $$;
 
--- 6. ATIVAÇÃO AUTOMATIZADA VIA PIX (R$ 29,90 • CPF 42298943842 • GUILHERME LOPES)
+-- 6. ATIVAÇÃO AUTOMATIZADA VIA PIX (R$ 19,90 PROMOÇÃO LIMITADA • CPF 42298943842 • GUILHERME LOPES)
 
 CREATE OR REPLACE FUNCTION public.ar_create_activation_request(
   p_customer_name TEXT,
@@ -502,7 +502,7 @@ BEGIN
   END LOOP;
 
   INSERT INTO public.activation_requests (request_code, claim_secret, customer_name, customer_phone, desired_username, pix_amount, status)
-  VALUES (v_code, v_secret, v_name, v_phone, v_desired, 29.90, 'pending');
+  VALUES (v_code, v_secret, v_name, v_phone, v_desired, 19.90, 'pending');
 
   RETURN jsonb_build_object(
     'ok', TRUE,
@@ -511,7 +511,7 @@ BEGIN
     'status', 'pending',
     'pixKey', '42298943842',
     'pixBeneficiary', 'Guilherme Lopes',
-    'amount', 29.90
+    'amount', 19.90
   );
 END;
 $$;
@@ -605,7 +605,7 @@ BEGIN
     'onlineNow', v_online,
     'pendingRequests', v_pending,
     'approvedRequests', v_approved,
-    'estimatedRevenue', ROUND((v_total * 29.90)::NUMERIC, 2),
+    'estimatedRevenue', ROUND((v_total * 19.90)::NUMERIC, 2),
     'sessionLockMinutes', 30
   );
 END;

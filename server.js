@@ -21,7 +21,7 @@ const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const PIX_KEY = '42298943842';
 const PIX_BENEFICIARY = 'Guilherme Lopes';
-const LIFETIME_PRICE = 29.90;
+const LIFETIME_PRICE = 19.90;
 
 function getSessionLockMinutes() {
   const parsed = parseInt(process.env.SESSION_LOCK_MINUTES || '30', 10);

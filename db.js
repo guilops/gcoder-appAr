@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS activation_requests (
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   desired_username TEXT NOT NULL DEFAULT '',
-  pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 29.90,
+  pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 19.90,
   status TEXT NOT NULL DEFAULT 'pending',
   issued_username TEXT,
   issued_password_enc TEXT,

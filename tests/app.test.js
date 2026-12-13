@@ -66,14 +66,15 @@ test('db schema: creates users, activation_requests, and user_workspaces tables'
 test('frontend index.html: valid JS syntax, updated Pix/pricing, clean hamburger menu, and mock demo rules', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-  // No old 19,90 price left
-  assert.equal(html.includes('19,90'), false, 'index.html should not contain old R$ 19,90 price');
+  // No old 29,90 price left
+  assert.equal(html.includes('29,90'), false, 'index.html should not contain old R$ 29,90 price');
 
-  // New Pix & lifetime price present
+  // New Pix & lifetime promotional price present
   assert.ok(html.includes('42298943842'));
   assert.ok(html.includes('422.989.438-42'));
   assert.ok(html.includes('Guilherme Lopes'));
-  assert.ok(html.includes('29,90'));
+  assert.ok(html.includes('19,90'));
+  assert.match(html, /promo[cç][aã]o.*limitad/i);
   assert.match(html, /vital[ií]cio/i);
 
   // Hamburger menu item must not display the price
@@ -127,10 +128,10 @@ test('frontend index.html: valid JS syntax, updated Pix/pricing, clean hamburger
   assert.equal(realOut.clienteNome, 'Maria Real');
   assert.equal(realOut.total, 620);
 
-  // Pix BR Code contains CPF key 42298943842, amount 29.90, and GUILHERME LOPES
+  // Pix BR Code contains CPF key 42298943842, amount 19.90, and GUILHERME LOPES
   const brCode = sandbox.buildPixBrCode('AR7K9M2');
   assert.ok(brCode.includes('42298943842'));
-  assert.ok(brCode.includes('29.90'));
+  assert.ok(brCode.includes('19.90'));
   assert.ok(brCode.includes('GUILHERME LOPES'));
   assert.ok(brCode.includes('AR7K9M2'));
 });
@@ -257,7 +258,7 @@ test('server HTTP: serves index.html, reports /api/health, and blocks sensitive 
   const health = JSON.parse(healthResp.text);
   assert.equal(health.pix.key, '42298943842');
   assert.equal(health.pix.beneficiary, 'Guilherme Lopes');
-  assert.equal(health.pix.price, 29.9);
+  assert.equal(health.pix.price, 19.9);
 
   // Sensitive backend files must NOT be served statically
   for (const secretPath of ['/server.js', '/db.js', '/auth.js', '/package.json', '/.env']) {
@@ -274,4 +275,26 @@ test('server HTTP: serves index.html, reports /api/health, and blocks sensitive 
     });
     assert.equal(loginResp.status, 503);
   }
+});
+
+test('pwa: manifest.webmanifest and service-worker.js meet PWABuilder best practices', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.dir, 'ltr');
+  assert.equal(manifest.lang, 'pt-BR');
+  assert.equal(manifest.theme_color, '#0f766e');
+  assert.ok(Array.isArray(manifest.display_override) && manifest.display_override.includes('window-controls-overlay'));
+  assert.ok(Array.isArray(manifest.scope_extensions) && manifest.scope_extensions.length > 0);
+  assert.ok(Array.isArray(manifest.shortcuts) && manifest.shortcuts.length >= 3);
+  assert.ok(manifest.launch_handler && manifest.launch_handler.client_mode);
+  assert.ok(manifest.share_target && manifest.share_target.params);
+  assert.ok(manifest.edge_side_panel && manifest.edge_side_panel.preferred_width);
+  assert.equal(manifest.icons.some(i => i.purpose === 'any maskable'), false, 'Icons must separate any and maskable purposes');
+  assert.ok(manifest.icons.some(i => i.sizes === '192x192' && i.purpose === 'maskable'));
+  assert.ok(manifest.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'));
+
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
+  assert.ok(sw.includes("addEventListener('sync'"));
+  assert.ok(sw.includes("addEventListener('periodicsync'"));
+  assert.ok(sw.includes("addEventListener('push'"));
+  assert.ok(sw.includes("addEventListener('notificationclick'"));
 });

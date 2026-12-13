@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar-no-preco-v6';
+const CACHE_NAME = 'ar-no-preco-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,11 +8,14 @@ const APP_SHELL = [
   './icon-512.png',
   './gcoder-logo-black.svg',
   './gcoder-logo-white.svg',
-  './gcoder-mark.svg'
+  './gcoder-mark.svg',
+  './jspdf.umd.min.js'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+  );
   self.skipWaiting();
 });
 
@@ -57,6 +60,73 @@ self.addEventListener('fetch', event => {
         return response;
       }).catch(() => cached);
       return cached || fetchPromise;
+    })
+  );
+});
+
+// Background Sync: revalida shell e notifica clientes abertos para sincronizar
+self.addEventListener('sync', event => {
+  if (event.tag === 'ar-sync-workspace' || event.tag === 'ar-refresh-cache') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+        clients.forEach(client => client.postMessage({ type: 'AR_SYNC_NOW' }));
+      })
+    );
+  }
+});
+
+// Periodic Background Sync: atualiza assets principais em segundo plano
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'ar-periodic-refresh') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then(cache =>
+        Promise.all(
+          APP_SHELL.map(asset =>
+            fetch(asset).then(resp => (resp && resp.ok ? cache.put(asset, resp) : null)).catch(() => null)
+          )
+        )
+      )
+    );
+  }
+});
+
+// Push Notifications: exibe notificações quando enviadas pelo servidor
+self.addEventListener('push', event => {
+  let payload = {
+    title: 'Ar no Preço Certo',
+    body: 'Você tem uma novidade no aplicativo.',
+    url: './'
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = Object.assign(payload, parsed);
+    }
+  } catch {
+    if (event.data) payload.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: payload.tag || 'ar-no-preco-notification',
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      return null;
     })
   );
 });
