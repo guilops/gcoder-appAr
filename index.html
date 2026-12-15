@@ -169,28 +169,20 @@
         <p class="text-[11px] text-amber-800 leading-relaxed">
           Teste o reconhecimento de voz e o preenchimento completo! Na versão demo, <strong>os resultados exibidos, cards e o PDF são 100% ilustrativos (mockados)</strong>.
         </p>
-        <div class="text-[11px] text-amber-800 font-mono pt-1">
-          <span>Usuário: <b class="bg-white/80 px-1.5 py-0.5 rounded border border-amber-200">teste</b></span>
-          <span class="ml-2">Senha: <b class="bg-white/80 px-1.5 py-0.5 rounded border border-amber-200">teste@123</b></span>
-        </div>
       </div>
 
       <form onsubmit="handleDemoLogin(event)" class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
-          <input id="login-user" type="text" autocomplete="username" placeholder="Usuário: teste" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
-          <input id="login-pass" type="password" autocomplete="current-password" placeholder="Senha: teste@123" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
+          <input id="login-user" type="text" value="teste" autocomplete="username" placeholder="Usuário" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
+          <input id="login-pass" type="password" value="teste@123" autocomplete="current-password" placeholder="Senha" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-brand-500">
         </div>
         <div id="login-error-msg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl p-2 text-center">
-          Use <b>teste</b> e <b>teste@123</b> para entrar na demo.
+          Usuário ou senha de demonstração inválidos.
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="enterDemoInstant()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
-            Entrar Rápido na Demo
-          </button>
-          <button type="submit" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition">
-            Validar
-          </button>
-        </div>
+        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+          <span>Entrar na Demo</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
       </form>
     </div>
 
@@ -962,8 +954,8 @@
 <!-- ========================================================
      MODAL: NOVO ORÇAMENTO
      ======================================================== -->
-<div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden" onclick="closeQuoteModalOutside(event)">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl max-h-[92vh] flex flex-col modal-sheet shadow-2xl" onclick="event.stopPropagation()">
+<div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+  <div class="bg-white w-full max-w-lg rounded-t-3xl max-h-[92vh] flex flex-col modal-sheet shadow-2xl">
     <!-- Modal header -->
     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-3xl shrink-0">
       <div class="flex items-center gap-2">
@@ -3787,7 +3779,38 @@ function toggleVoice() {
   }
 }
 
-function startVoice() {
+async function ensureMicrophonePermission() {
+  let permState = null;
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      const permStatus = await navigator.permissions.query({ name: 'microphone' });
+      permState = permStatus && permStatus.state;
+      if (permState === 'granted') return { ok: true, state: 'granted' };
+    } catch {}
+  }
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (stream && stream.getTracks) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      return { ok: true, state: 'granted' };
+    } catch (err) {
+      const errName = (err && err.name) || '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || permState === 'denied') {
+        return { ok: false, state: 'denied' };
+      }
+      if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        return { ok: false, state: 'not-found' };
+      }
+    }
+  }
+
+  return { ok: permState !== 'denied', state: permState || 'unknown' };
+}
+
+async function startVoice() {
   const SpeechConstructor = getSpeechConstructor();
   if (!SpeechConstructor) {
     showToast('Reconhecimento de voz não suportado neste navegador.');
@@ -3811,9 +3834,27 @@ function startVoice() {
   activeVoiceSessionId = sid;
 
   const status = document.getElementById('modal-voice-status');
-  if (status) status.textContent = '🎤 Abrindo microfone...';
+  if (status) status.textContent = '🎤 Verificando permissão do microfone...';
   const preview = document.getElementById('voice-live-preview');
   if (preview) { preview.textContent = ''; preview.classList.add('hidden'); }
+
+  const perm = await ensureMicrophonePermission();
+  if (sid !== activeVoiceSessionId) return;
+  if (!perm.ok) {
+    isListening = false;
+    isVoiceStopping = false;
+    updateVoiceUI(false);
+    if (perm.state === 'not-found') {
+      if (status) status.textContent = 'Nenhum microfone encontrado neste aparelho.';
+      showToast('Nenhum microfone encontrado neste aparelho.');
+    } else {
+      if (status) status.textContent = '🔒 Microfone bloqueado. Libere a permissão no navegador e toque para gravar.';
+      showToast('Permissão de microfone bloqueada. Libere no cadeado/configurações do navegador.');
+    }
+    return;
+  }
+
+  if (status) status.textContent = '🎤 Abrindo microfone...';
 
   try {
     const rec = new SpeechConstructor();
@@ -3890,7 +3931,13 @@ function startVoice() {
         detachRecognition(rec);
         recognition = null;
         updateVoiceUI(false);
-        showToast('Permissão de microfone negada. Libere nas configurações do navegador.');
+        if (status) status.textContent = '🔒 Permissão de microfone necessária. Toque novamente ou libere no navegador.';
+        showToast('Permissão de microfone não liberada. Toque novamente para autorizar ou libere no navegador.');
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => { if (stream && stream.getTracks) stream.getTracks().forEach(t => t.stop()); })
+            .catch(() => {});
+        }
       } else if (event.error === 'network') {
         clearVoiceTimers();
         isListening = false;

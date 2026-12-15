@@ -83,14 +83,25 @@ test('frontend index.html: valid JS syntax, updated Pix/pricing, clean hamburger
   assert.equal(drawerBtnMatch[0].includes('19,90'), false);
   assert.equal(drawerBtnMatch[0].includes('29,90'), false);
 
+  // Quote modal must NOT close when clicking outside backdrop
+  const quoteModalMatch = html.match(/<div id="quote-modal"[^>]*>/);
+  assert.ok(quoteModalMatch, 'quote-modal must exist');
+  assert.equal(quoteModalMatch[0].includes('closeQuoteModalOutside'), false, 'quote-modal must not close on outside click');
+
+  // Demo login inputs pre-filled without displaying credential hints
+  assert.match(html, /id="login-user"[^>]*value="teste"/);
+  assert.match(html, /id="login-pass"[^>]*value="teste@123"/);
+  assert.equal(html.includes('Use <b>teste</b>'), false, 'Demo login should not display credential hint text');
+
   // Inline <script> syntax must be valid JS
   const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(scriptMatches.length >= 2);
   const mainScript = scriptMatches[scriptMatches.length - 1][1];
   assert.doesNotThrow(() => new vm.Script(mainScript));
 
-  // Voice recording should not call .abort() which breaks iOS re-recording
+  // Voice recording should not call .abort() which breaks iOS re-recording, and validates mic permission
   assert.equal(/recognition\.abort\s*\(/.test(mainScript), false, 'Should not call recognition.abort() for iOS compatibility');
+  assert.ok(mainScript.includes('async function ensureMicrophonePermission('), 'Must validate microphone permission before starting');
 
   // Verify getDisplayQuote enforces 100% mock when not in Full/Admin mode, and buildPixBrCode produces valid CRC16 EMV string
   const sandbox = {
