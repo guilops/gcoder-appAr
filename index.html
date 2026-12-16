@@ -83,9 +83,27 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50">
 
+<svg id="ar-logo-sprite" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+  <symbol id="ar-logo-symbol" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="ar-logo-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102b46"/><stop offset="1" stop-color="#071522"/></linearGradient>
+      <linearGradient id="ar-logo-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+      <linearGradient id="ar-logo-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="116" fill="url(#ar-logo-bg)"/>
+    <circle cx="256" cy="232" r="151" fill="#0e7490" fill-opacity=".16" stroke="#164763" stroke-width="12"/>
+    <g fill="none" stroke="url(#ar-logo-cyan)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 105v254M146 169l220 127M366 169 146 296"/>
+      <path d="m226 133 30 28 30-28M226 331l30-28 30 28M170 187l39 7-8-38M342 187l-39 7 8-38M170 278l39-7-8 38M342 278l-39-7 8 38"/>
+    </g>
+    <circle cx="256" cy="232" r="39" fill="#0b2135" stroke="url(#ar-logo-gold)" stroke-width="13"/>
+    <path d="m226 411 25 25 48-55" fill="none" stroke="url(#ar-logo-gold)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
 <div id="app-launch-screen" aria-label="Abrindo Ar no Preço Certo">
   <div class="text-center">
-    <img class="launch-mark" src="icon-512.png" alt="Ar no Preço Certo">
+    <svg class="launch-mark" viewBox="0 0 512 512" role="img" aria-label="Ar no Preço Certo"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
     <p class="launch-kicker mt-6">Climatização profissional</p>
     <p class="text-2xl font-black tracking-tight mt-2">Ar no Preço Certo</p>
     <p class="text-xs text-slate-400 mt-2">Orçamentos em poucos segundos</p>
@@ -98,7 +116,7 @@
     <!-- Header do Login -->
     <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-teal-800 p-5 text-white text-center relative">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-xs mb-2.5 shadow-inner overflow-hidden">
-        <img src="icon-512.png" alt="Ar no Preço Certo" class="w-full h-full object-cover">
+        <svg viewBox="0 0 512 512" role="img" aria-label="Ar no Preço Certo" class="w-full h-full"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
       </div>
       <h2 class="text-xl font-extrabold tracking-tight">Ar no Preço Certo</h2>
       <p class="text-xs text-brand-100 mt-0.5 font-medium">Orçamentos profissionais por voz em segundos</p>
@@ -229,7 +247,7 @@
   <header class="bg-white px-4 pt-3.5 pb-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-100 shadow-sm">
     <button onclick="openView('orcamentos')" class="flex items-center gap-2 cursor-pointer min-w-0">
       <div class="w-10 h-10 rounded-xl shadow overflow-hidden flex items-center justify-center shrink-0">
-        <img src="icon-512.png" alt="" class="w-full h-full object-cover">
+        <svg viewBox="0 0 512 512" aria-hidden="true" class="w-full h-full"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
       </div>
       <div class="text-left min-w-0">
         <span class="text-base font-extrabold text-brand-600 leading-none block truncate">Ar no Preço Certo</span>
