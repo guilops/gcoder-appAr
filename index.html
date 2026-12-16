@@ -1833,6 +1833,9 @@ function applyAuthChrome() {
   const isFull = isFullMode();
   const isAdmin = authMode === 'admin';
 
+  const bottomNav = document.getElementById('fab-wrap');
+  if (bottomNav) bottomNav.classList.toggle('hidden', authMode === 'none');
+
   const topBar = document.getElementById('demo-top-bar');
   if (topBar) topBar.classList.toggle('hidden', isFull);
 
@@ -2395,7 +2398,6 @@ function openView(v) {
   });
   const target = document.getElementById('view-' + v);
   if (target) target.classList.remove('hidden');
-  document.getElementById('fab-wrap').classList.toggle('hidden', v !== 'orcamentos');
   document.getElementById('main-scroll').scrollTop = 0;
   if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
 
