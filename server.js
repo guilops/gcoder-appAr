@@ -46,6 +46,8 @@ const PUBLIC_FILES = new Set([
   'icon.svg',
   'brand-mark.svg',
   'icon-maskable.svg',
+  'brand-official.png',
+  'brand-cloud.png',
   'icon-192.png',
   'icon-512.png',
   'gcoder-logo-black.svg',

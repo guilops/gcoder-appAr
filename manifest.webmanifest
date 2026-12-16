@@ -103,6 +103,30 @@
   ],
   "icons": [
     {
+      "src": "brand-cloud.png",
+      "sizes": "1152x1152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "brand-cloud.png",
+      "sizes": "1152x1152",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "brand-cloud.png",
+      "sizes": "1152x1152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "brand-cloud.png",
+      "sizes": "1152x1152",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",

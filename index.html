@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ar no Preço">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
-  <meta name="msapplication-TileImage" content="icon-512.png">
+  <link rel="icon" type="image/png" sizes="1152x1152" href="brand-cloud.png">
+  <link rel="apple-touch-icon" sizes="1152x1152" href="brand-cloud.png">
+  <meta name="msapplication-TileImage" content="brand-cloud.png">
   <title>Ar no Preço Certo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -77,6 +77,7 @@
     #app-launch-screen { position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:#071522; color:#fff; transition:opacity .35s ease, visibility .35s ease; }
     #app-launch-screen.is-ready { opacity:0; visibility:hidden; pointer-events:none; }
     .launch-mark { width:104px; height:104px; filter:drop-shadow(0 16px 28px rgba(6,182,212,.22)); animation:launchFloat 1.8s ease-in-out infinite; }
+    .launch-official { display:block; width:min(92vw, 680px); max-height:34vh; object-fit:contain; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.18); }
     .launch-kicker { color:#67e8f9; letter-spacing:.18em; font-size:10px; font-weight:800; text-transform:uppercase; }
     @keyframes launchFloat { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-5px) scale(1.025); } }
   </style>
@@ -103,7 +104,7 @@
 
 <div id="app-launch-screen" aria-label="Abrindo Ar no Preço Certo">
   <div class="text-center">
-    <svg class="launch-mark" viewBox="0 0 512 512" role="img" aria-label="Ar no Preço Certo"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
+    <img class="launch-official" src="brand-official.png" alt="Ar no Preço Certo">
     <p class="launch-kicker mt-6">Climatização profissional</p>
     <p class="text-2xl font-black tracking-tight mt-2">Ar no Preço Certo</p>
     <p class="text-xs text-slate-400 mt-2">Orçamentos em poucos segundos</p>
@@ -116,7 +117,7 @@
     <!-- Header do Login -->
     <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-teal-800 p-5 text-white text-center relative">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-xs mb-2.5 shadow-inner overflow-hidden">
-        <svg viewBox="0 0 512 512" role="img" aria-label="Ar no Preço Certo" class="w-full h-full"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
+        <img src="brand-cloud.png" alt="Ar no Preço Certo" class="w-full h-full object-cover">
       </div>
       <h2 class="text-xl font-extrabold tracking-tight">Ar no Preço Certo</h2>
       <p class="text-xs text-brand-100 mt-0.5 font-medium">Orçamentos profissionais por voz em segundos</p>
@@ -263,7 +264,7 @@
   <header class="bg-white px-4 pt-3.5 pb-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-100 shadow-sm">
     <button onclick="openView('orcamentos')" class="flex items-center gap-2 cursor-pointer min-w-0">
       <div class="w-10 h-10 rounded-xl shadow overflow-hidden flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 512 512" aria-hidden="true" class="w-full h-full"><use href="#ar-logo-symbol" xlink:href="#ar-logo-symbol"></use></svg>
+        <img src="brand-cloud.png" alt="" class="w-full h-full object-cover">
       </div>
       <div class="text-left min-w-0">
         <span class="text-base font-extrabold text-brand-600 leading-none block truncate">Ar no Preço Certo</span>
@@ -1477,6 +1478,7 @@ let activeActivationRequest = null;
 let adminRequestsCache = [];
 let adminUsersCache = [];
 let lastAdminCreds = null;
+let officialCloudLogoDataUrl = '';
 
 // ===================== DEVICE ID & API CLIENT =====================
 function getDeviceId() {
@@ -3776,7 +3778,16 @@ function generatePDF(quote) {
       doc.setFillColor(255, 255, 255);
       doc.roundedRect(margin, 7, 24, 24, 3, 3, 'F');
 
-      if (full && perfil.logo) {
+      if (officialCloudLogoDataUrl && (!full || !perfil.logo)) {
+        try {
+          doc.addImage(officialCloudLogoDataUrl, 'PNG', margin + 1.5, 8.5, 21, 21, undefined, 'FAST');
+        } catch {
+          doc.setTextColor(15, 118, 110);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text(full ? cleanPDF(getInitials(perfil.nome || 'AR')) : 'AR', margin + 12, 22, { align: 'center' });
+        }
+      } else if (full && perfil.logo) {
         try {
           const fmt = perfil.logo.includes('image/jpeg') || perfil.logo.includes('image/jpg') ? 'JPEG' : 'PNG';
           doc.addImage(perfil.logo, fmt, margin + 1.5, 8.5, 21, 21, undefined, 'FAST');
@@ -4887,6 +4898,14 @@ function showToast(msg, duration = 2600) {
   toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
 }
 
+function preloadOfficialBrandAssets() {
+  fetch('brand-cloud.png', { cache: 'force-cache' }).then(r => r.blob()).then(blob => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  })).then(dataUrl => { officialCloudLogoDataUrl = dataUrl; }).catch(() => {});
+}
+
 // ===================== SERVIÇOS =====================
 function saveServicos() {
   saveData();
@@ -5062,9 +5081,10 @@ function pickServico(id) {
 
 // ===================== STARTUP =====================
 document.addEventListener('DOMContentLoaded', () => {
+  preloadOfficialBrandAssets();
   const launchScreen = document.getElementById('app-launch-screen');
   if (launchScreen) {
-    window.setTimeout(() => launchScreen.classList.add('is-ready'), 650);
+    window.setTimeout(() => launchScreen.classList.add('is-ready'), 900);
   }
   renderItemRows();
   init();
