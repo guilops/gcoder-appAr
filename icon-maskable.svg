@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ar no Preço Certo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b46"/><stop offset="1" stop-color="#071522"/></linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="232" r="126" fill="#0e7490" fill-opacity=".16" stroke="#164763" stroke-width="10"/>
+  <g fill="none" stroke="url(#cyan)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 122v220M161 177l190 110M351 177 161 287"/>
+    <path d="m231 145 25 24 25-24M231 319l25-24 25 24M181 192l34 6-7-33M331 192l-34 6 7-33M181 272l34-6-7 33M331 272l-34-6 7 33"/>
+  </g>
+  <circle cx="256" cy="232" r="33" fill="#0b2135" stroke="url(#gold)" stroke-width="11"/>
+  <path d="m231 400 23 23 43-49" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
