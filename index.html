@@ -871,10 +871,10 @@
         <!-- Consulta de Código em Outro Navegador -->
         <div class="bg-white/80 rounded-2xl p-3.5 border border-emerald-100 space-y-2">
           <p class="text-[11px] font-bold text-slate-700">Já gerou um código antes? Consulte aqui:</p>
-          <div class="flex gap-1.5">
-            <input id="lookup-code" type="text" placeholder="Código (AR-...)" class="w-28 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono uppercase outline-none">
-            <input id="lookup-phone" type="tel" oninput="maskPhone(this)" placeholder="Seu WhatsApp" class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs outline-none">
-            <button type="button" onclick="lookupActivationCode()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold shrink-0">
+          <div class="grid grid-cols-2 sm:flex gap-2">
+            <input id="lookup-code" type="text" placeholder="Código (AR-...)" class="w-full min-w-0 sm:w-28 bg-white border border-slate-200 rounded-xl px-2.5 py-2.5 text-xs font-mono uppercase outline-none">
+            <input id="lookup-phone" type="tel" oninput="maskPhone(this)" placeholder="Seu WhatsApp" class="w-full min-w-0 sm:flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2.5 text-xs outline-none">
+            <button type="button" onclick="lookupActivationCode()" class="col-span-2 sm:col-span-1 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 transition active:scale-95">
               Buscar
             </button>
           </div>
@@ -1027,8 +1027,8 @@
 <!-- ========================================================
      MODAL: NOVO ORÇAMENTO
      ======================================================== -->
-<div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl max-h-[92vh] flex flex-col modal-sheet shadow-2xl">
+<div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center pt-[max(1rem,env(safe-area-inset-top))] hidden">
+  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85dvh] max-h-[85vh] flex flex-col modal-sheet shadow-2xl overflow-hidden">
     <!-- Modal header -->
     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-3xl shrink-0">
       <div class="flex items-center gap-2">
@@ -1155,13 +1155,13 @@
         <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">2. Aparelho / Serviço & Visita <span class="text-rose-500">*</span></h4>
         <input type="text" id="f-aparelho" placeholder="Split 12.000 BTUs - Instalação" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
         <div class="grid grid-cols-2 gap-3">
-          <div>
+          <div class="min-w-0">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Data da Visita</label>
-            <input type="date" id="f-data-visita" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+            <input type="date" id="f-data-visita" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Horário (opcional)</label>
-            <input type="time" id="f-hora-visita" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+            <input type="time" id="f-hora-visita" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
           </div>
         </div>
       </div>
@@ -1263,9 +1263,9 @@
           </span>
           <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Aprovado</span>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input type="date" id="result-agenda-date" onchange="updateVisitDateFromResult()" class="bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
-          <input type="time" id="result-agenda-time" onchange="updateVisitDateFromResult()" class="bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
+        <div class="grid grid-cols-2 gap-3">
+          <input type="date" id="result-agenda-date" onchange="updateVisitDateFromResult()" class="w-full min-w-0 bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
+          <input type="time" id="result-agenda-time" onchange="updateVisitDateFromResult()" class="w-full min-w-0 bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="openGoogleCalendarForQuote()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-1.5">
@@ -4661,8 +4661,8 @@ function parseVoiceTranscript(text) {
     valMatches.forEach((vm, i) => {
       const v = spokenNumber(vm[1]);
       if (v > 0) {
-        const desc = i === 0 ? (service || 'Instalação / Mão de Obra') : 'Materiais';
-        itemRows.push({ id: genItemRowId(), desc: titleCase(desc), val: v.toString() });
+        const desc = i === 0 ? 'Mão de Obra' : 'Materiais';
+        itemRows.push({ id: genItemRowId(), desc, val: v.toString() });
       }
     });
   }
@@ -4672,14 +4672,14 @@ function parseVoiceTranscript(text) {
     anyNumMatch.forEach((vm, i) => {
       const v = parseFloat(vm[1].replace(',', '.'));
       if (v > 0 && v < 100000) {
-        const desc = i === 0 ? (service || 'Mão de Obra') : 'Materiais';
-        itemRows.push({ id: genItemRowId(), desc: titleCase(desc), val: v.toString() });
+        const desc = i === 0 ? 'Mão de Obra' : 'Materiais';
+        itemRows.push({ id: genItemRowId(), desc, val: v.toString() });
       }
     });
   }
 
   if (itemRows.length === 0) {
-    addItemRow(service || 'Instalação / Manutenção de Ar', '');
+    addItemRow('Mão de Obra', '');
   }
 
   if (clientName) document.getElementById('f-nome').value = titleCase(clientName);
