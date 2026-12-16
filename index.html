@@ -1943,6 +1943,7 @@ async function onFullAuthSuccess(res) {
   loadPagamentoForm();
   startHeartbeat();
   hideLoginModal();
+  openView(authMode === 'admin' ? 'admin' : 'orcamentos');
 }
 
 function clearFullSessionLocal() {
@@ -2261,7 +2262,7 @@ function enviarComprovantePix() {
   if (code) msg += `\n\n🔑 *Código de Ativação:* ${code}`;
   if (name) msg += `\n👤 *Nome:* ${name}`;
   msg += `\n\nSegue meu comprovante em anexo para liberação do meu acesso!`;
-  const url = 'https://wa.me/' + ownerWa + '?text=' + encodeURIComponent(msg);
+  const url = 'https://wa.me/' + toWhatsAppNumber(ownerWa) + '?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
 }
 
@@ -2503,7 +2504,7 @@ function renderClientesList() {
         </span>
       </div>
       <div class="flex gap-2">
-        ${isFullMode() && c.telefone ? `<a href="https://wa.me/55${digits(c.telefone)}" target="_blank"
+        ${isFullMode() && c.telefone ? `<a href="https://wa.me/${toWhatsAppNumber(c.telefone)}" target="_blank"
           class="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-600 font-bold text-xs text-center border border-emerald-200">
           <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp
         </a>` : ''}
@@ -3577,7 +3578,7 @@ function sendWhatsApp() {
 
   const o = currentOrcamento;
   const nome = o.clienteNome || o.clientName || 'Cliente';
-  const telefone = digits(o.clienteTelefone || o.clientPhone || '');
+  const telefone = toWhatsAppNumber(o.clienteTelefone || o.clientPhone || '');
   const empresa = perfil.empresa || perfil.nome || 'Climatização Profissional';
 
   let msg = `*ORÇAMENTO - ${empresa.toUpperCase()}*\n\n`;
@@ -3600,7 +3601,7 @@ function sendWhatsApp() {
   if (pagamento.garantia) msg += `\n🛡️ Garantia: ${pagamento.garantia}`;
   if (pagamento.validade) msg += `\n📅 Validade: ${pagamento.validade} dias`;
 
-  const url = 'https://wa.me/' + (telefone ? '55' + telefone : '') + '?text=' + encodeURIComponent(msg);
+  const url = 'https://wa.me/' + telefone + '?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
   showToast('Orçamento enviado para o WhatsApp!');
 }
@@ -4159,10 +4160,10 @@ function showAdminGeneratedCreds(name, phone, username, password) {
   document.getElementById('adm-new-name').textContent = name;
   document.getElementById('adm-new-user').textContent = username;
   document.getElementById('adm-new-pass').textContent = password;
-  const waDigits = digits(phone);
+  const waDigits = toWhatsAppNumber(phone);
   const waMsg = buildCredentialsMessage(name, username, password);
   document.getElementById('adm-new-wa-link').href =
-    'https://wa.me/' + (waDigits ? '55' + waDigits : '') + '?text=' + encodeURIComponent(waMsg);
+    'https://wa.me/' + waDigits + '?text=' + encodeURIComponent(waMsg);
   document.getElementById('adm-created-box').classList.remove('hidden');
 }
 
@@ -4173,9 +4174,9 @@ function copyAdminGeneratedCreds() {
 }
 
 function sendAdminCredentialsWA(name, phone, username, password) {
-  const waDigits = digits(phone);
+  const waDigits = toWhatsAppNumber(phone);
   const msg = buildCredentialsMessage(name, username, password);
-  window.open('https://wa.me/' + (waDigits ? '55' + waDigits : '') + '?text=' + encodeURIComponent(msg), '_blank');
+  window.open('https://wa.me/' + waDigits + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
 // ===================== RECONHECIMENTO DE VOZ (ANDROID + IPHONE/iOS FIX) =====================
@@ -4768,6 +4769,20 @@ function esc(s) {
 
 function digits(s) {
   return String(s || '').replace(/\D/g, '');
+}
+
+function normalizeBrazilPhone(value) {
+  let phone = digits(value);
+  // Aceita tanto (11) 99999-9999 quanto 5511999999999,
+  // removendo códigos 55 repetidos antes de recolocar um único código.
+  while (phone.startsWith('55') && phone.length > 11) phone = phone.slice(2);
+  return phone;
+}
+
+function toWhatsAppNumber(value) {
+  const phone = normalizeBrazilPhone(value);
+  if (!phone) return '';
+  return phone.startsWith('55') && phone.length > 11 ? phone : '55' + phone;
 }
 
 function titleCase(s) {
