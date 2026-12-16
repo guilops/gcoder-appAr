@@ -44,6 +44,8 @@ const PUBLIC_FILES = new Set([
   'sw.js',
   'jspdf.umd.min.js',
   'icon.svg',
+  'brand-mark.svg',
+  'icon-maskable.svg',
   'icon-192.png',
   'icon-512.png',
   'gcoder-logo-black.svg',
