@@ -561,6 +561,32 @@
 
       <!-- Services list -->
       <div id="servicos-list" class="space-y-2"></div>
+
+      <!-- Quick models management -->
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Modelos Rápidos</p>
+            <p class="text-[11px] text-slate-400 mt-1">Atalhos com nome e valor para preencher em 1 toque</p>
+          </div>
+          <i class="fa-solid fa-bolt text-amber-500 mt-0.5"></i>
+        </div>
+        <div class="space-y-2">
+          <input id="modelo-nome" type="text" placeholder="Ex.: Instalação Split 12.000 BTUs" maxlength="80"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500 placeholder:text-slate-300">
+          <div class="flex gap-2">
+            <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-500 focus-within:bg-white transition">
+              <span class="text-slate-400 text-xs font-bold select-none">R$</span>
+              <input id="modelo-valor" type="text" inputmode="numeric" placeholder="0,00" oninput="maskMoneyGeneric(this)"
+                class="flex-1 min-w-0 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-300">
+            </div>
+            <button onclick="addModeloRapido()" class="bg-amber-500 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-amber-600 transition active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-plus"></i> Adicionar
+            </button>
+          </div>
+        </div>
+        <div id="modelos-rapidos-list" class="space-y-2"></div>
+      </div>
     </div>
 
     <!-- ===== VIEW: MEUS DADOS ===== -->
@@ -1084,7 +1110,7 @@
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Modelos Rápidos</p>
           <span class="text-[10px] text-slate-400">Toque p/ preencher</span>
         </div>
-        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1">
+        <div id="legacy-modelos-rapidos" class="hidden flex gap-1.5 overflow-x-auto hide-scrollbar pb-1">
           <button type="button" onclick="applyServiceTemplate('Instalação Ar Split', 450)" class="whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold border border-slate-200/60 transition active:scale-95 flex items-center gap-1">
             ❄️ Instalação Split
           </button>
@@ -1397,6 +1423,13 @@ let orcamentos = [];
 let perfil = {};
 let pagamento = {};
 let servicos = [];
+let modelosRapidos = [];
+const MODELOS_RAPIDOS_PADRAO = [
+  { nome: 'Instalação Ar Split', valor: 450 },
+  { nome: 'Higienização Completa', valor: 220 },
+  { nome: 'Carga de Gás R410A', valor: 280 },
+  { nome: 'Manutenção Corretiva', valor: 180 }
+];
 let currentFilter = 'todos';
 let currentSubTab = 'orcamentos';
 let currentView = 'orcamentos';
@@ -2255,12 +2288,17 @@ function loadData() {
     try { pagamento = JSON.parse(localStorage.getItem(scope + '_pagamento') || '{}'); } catch { pagamento = {}; }
     try { servicos = JSON.parse(localStorage.getItem(scope + '_servicos') || '[]'); } catch { servicos = []; }
   }
+  modelosRapidos = Array.isArray(perfil.modelosRapidos) && perfil.modelosRapidos.length
+    ? perfil.modelosRapidos.filter(m => m && m.nome && Number(m.valor) > 0)
+    : MODELOS_RAPIDOS_PADRAO.map(m => ({ ...m, id: genId() }));
   parcelasCount = pagamento.parcelas || 12;
   pixTipoSel = pagamento.pixTipo || 'cpf';
+  renderModelosRapidos();
 }
 
 function saveData() {
   const scope = getStorageScopeKey();
+  perfil.modelosRapidos = modelosRapidos;
   localStorage.setItem(scope + '_orcamentos', JSON.stringify(orcamentos));
   localStorage.setItem(scope + '_perfil', JSON.stringify(perfil));
   localStorage.setItem(scope + '_pagamento', JSON.stringify(pagamento));
@@ -2278,6 +2316,9 @@ async function pullWorkspaceFromCloud() {
       perfil = ws.perfil && typeof ws.perfil === 'object' ? ws.perfil : {};
       pagamento = ws.pagamento && typeof ws.pagamento === 'object' ? ws.pagamento : {};
       servicos = Array.isArray(ws.servicos) ? ws.servicos : [];
+      modelosRapidos = Array.isArray(perfil.modelosRapidos) && perfil.modelosRapidos.length
+        ? perfil.modelosRapidos.filter(m => m && m.nome && Number(m.valor) > 0)
+        : MODELOS_RAPIDOS_PADRAO.map(m => ({ ...m, id: genId() }));
       localStorage.setItem(scope + '_orcamentos', JSON.stringify(orcamentos));
       localStorage.setItem(scope + '_perfil', JSON.stringify(perfil));
       localStorage.setItem(scope + '_pagamento', JSON.stringify(pagamento));
@@ -2340,7 +2381,7 @@ function openView(v) {
   document.getElementById('main-scroll').scrollTop = 0;
   if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
 
-  if (v === 'servicos') renderServicos();
+  if (v === 'servicos') { renderServicos(); renderModelosRapidos(); }
   if (v === 'licenca' && activeActivationRequest) startActivationPolling();
   else stopActivationPolling();
   if (v === 'admin') loadAdminDashboard();
@@ -4781,6 +4822,62 @@ function editServico(id) {
   saveServicos();
   renderServicos();
   showToast('Serviço atualizado!');
+}
+
+function addModeloRapido() {
+  const nomeEl = document.getElementById('modelo-nome');
+  const valorEl = document.getElementById('modelo-valor');
+  const nome = (nomeEl?.value || '').trim();
+  const valor = parseMoneyGeneric(valorEl?.value || '');
+  if (!nome) { showToast('Informe o nome do modelo'); return; }
+  if (valor <= 0) { showToast('Informe um valor maior que zero'); return; }
+  modelosRapidos.push({ id: genId(), nome: titleCase(nome), valor });
+  saveData();
+  if (nomeEl) nomeEl.value = '';
+  if (valorEl) valorEl.value = '';
+  renderModelosRapidos();
+  showToast('Modelo rápido adicionado!');
+}
+
+function deleteModeloRapido(id) {
+  modelosRapidos = modelosRapidos.filter(m => m.id !== id);
+  saveData();
+  renderModelosRapidos();
+  showToast('Modelo removido.');
+}
+
+function editModeloRapido(id) {
+  const modelo = modelosRapidos.find(m => m.id === id);
+  if (!modelo) return;
+  const novoNome = prompt('Nome do modelo:', modelo.nome);
+  if (novoNome === null) return;
+  const novoValorStr = prompt('Valor (R$):', formatMoneyDisplay(modelo.valor));
+  if (novoValorStr === null) return;
+  const novoValor = parseMoneyGeneric(novoValorStr);
+  if (!novoNome.trim()) { showToast('Informe o nome do modelo'); return; }
+  if (novoValor <= 0) { showToast('Informe um valor maior que zero'); return; }
+  modelo.nome = titleCase(novoNome.trim());
+  modelo.valor = novoValor;
+  saveData();
+  renderModelosRapidos();
+  showToast('Modelo atualizado!');
+}
+
+function renderModelosRapidos() {
+  const list = document.getElementById('modelos-rapidos-list');
+  const picker = document.getElementById('legacy-modelos-rapidos');
+  if (picker) {
+    picker.classList.remove('hidden');
+    picker.innerHTML = modelosRapidos.length
+      ? modelosRapidos.map(m => `<button type="button" onclick="applyServiceTemplate('${esc(String(m.nome)).replace(/'/g, '&#39;')}', ${Number(m.valor)})" class="whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold border border-slate-200/60 transition active:scale-95 flex items-center gap-1"><i class="fa-solid fa-bolt text-amber-500"></i> ${esc(m.nome)}</button>`).join('')
+      : '<span class="text-xs text-slate-400">Cadastre seu primeiro modelo em Serviços.</span>';
+  }
+  if (!list) return;
+  if (!modelosRapidos.length) {
+    list.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Nenhum modelo cadastrado.</p>';
+    return;
+  }
+  list.innerHTML = modelosRapidos.map(m => `<div class="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt text-xs"></i></div><div class="flex-1 min-w-0"><p class="text-xs font-bold text-slate-700 truncate">${esc(m.nome)}</p><p class="text-xs font-extrabold text-amber-600">${formatBRL(m.valor)}</p></div><button type="button" onclick="editModeloRapido('${m.id}')" title="Editar modelo" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 flex items-center justify-center hover:text-brand-600"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="deleteModeloRapido('${m.id}')" title="Excluir modelo" class="w-8 h-8 rounded-lg bg-white border border-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-50"><i class="fa-solid fa-trash text-xs"></i></button></div>`).join('');
 }
 
 function renderServicos() {
