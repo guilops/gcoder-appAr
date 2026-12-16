@@ -229,6 +229,22 @@
   </div>
 </div>
 
+<div id="force-password-modal" class="hidden fixed inset-0 z-[130] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 p-5 fade-up">
+    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3">
+      <i class="fa-solid fa-key text-xl"></i>
+    </div>
+    <h2 class="text-lg font-extrabold text-slate-800">Crie sua senha pessoal</h2>
+    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Este é seu primeiro acesso. Troque a senha temporária recebida e mantenha seus dados protegidos. O administrador não poderá consultar sua nova senha.</p>
+    <form onsubmit="handleMandatoryPasswordChange(event)" class="mt-4 space-y-3">
+      <input id="new-password" type="password" minlength="8" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm outline-none focus:border-brand-500">
+      <input id="new-password-confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm outline-none focus:border-brand-500">
+      <p id="new-password-error" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+      <button id="change-password-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold transition">Salvar minha senha</button>
+    </form>
+  </div>
+</div>
+
 <!-- ===================== APP ROOT ===================== -->
 <div id="app" class="flex flex-col min-h-screen max-w-lg mx-auto w-full relative bg-[#f8fafc] shadow-sm">
 
@@ -1557,6 +1573,12 @@ async function apiViaSupabase(url, options = {}) {
       p_device_label: body.deviceLabel || 'Navegador'
     });
   }
+  if (pathOnly === '/api/auth/change-password' && method === 'POST') {
+    return callSupabaseRpc('ar_change_password', {
+      p_token: authToken,
+      p_new_password: body.newPassword || ''
+    });
+  }
   if (pathOnly === '/api/auth/me') return callSupabaseRpc('ar_me', { p_token: authToken });
   if (pathOnly === '/api/auth/heartbeat' && method === 'POST') return callSupabaseRpc('ar_heartbeat', { p_token: authToken });
   if (pathOnly === '/api/auth/logout' && method === 'POST') return callSupabaseRpc('ar_logout', { p_token: authToken });
@@ -1962,9 +1984,56 @@ async function onFullAuthSuccess(res) {
   renderLogoPreview();
   loadPerfilForm();
   loadPagamentoForm();
-  startHeartbeat();
+  if (!currentUser.mustChangePassword) startHeartbeat();
   hideLoginModal();
+  if (currentUser.mustChangePassword) {
+    showMandatoryPasswordModal();
+    return;
+  }
   openView(authMode === 'admin' ? 'admin' : 'orcamentos');
+}
+
+function showMandatoryPasswordModal() {
+  document.getElementById('force-password-modal')?.classList.remove('hidden');
+  document.getElementById('new-password')?.focus();
+}
+
+async function handleMandatoryPasswordChange(e) {
+  if (e) e.preventDefault();
+  const password = document.getElementById('new-password')?.value || '';
+  const confirmation = document.getElementById('new-password-confirm')?.value || '';
+  const error = document.getElementById('new-password-error');
+  const button = document.getElementById('change-password-btn');
+  if (password.length < 8) {
+    if (error) { error.textContent = 'A nova senha precisa ter pelo menos 8 caracteres.'; error.classList.remove('hidden'); }
+    return;
+  }
+  if (password !== confirmation) {
+    if (error) { error.textContent = 'As senhas não conferem.'; error.classList.remove('hidden'); }
+    return;
+  }
+  if (button) { button.disabled = true; button.classList.add('opacity-70'); }
+  try {
+    await apiFetch('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ newPassword: password })
+    });
+    currentUser.mustChangePassword = false;
+    startHeartbeat();
+    await pullWorkspaceFromCloud();
+    loadData();
+    renderAll();
+    document.getElementById('force-password-modal')?.classList.add('hidden');
+    document.getElementById('new-password').value = '';
+    document.getElementById('new-password-confirm').value = '';
+    if (error) error.classList.add('hidden');
+    showToast('Senha alterada com sucesso.');
+    openView(authMode === 'admin' ? 'admin' : 'orcamentos');
+  } catch (err) {
+    if (error) { error.textContent = err.message || 'Não foi possível alterar a senha.'; error.classList.remove('hidden'); }
+  } finally {
+    if (button) { button.disabled = false; button.classList.remove('opacity-70'); }
+  }
 }
 
 function clearFullSessionLocal() {
@@ -4171,7 +4240,7 @@ async function adminDeleteUser(id, username) {
 }
 
 function buildCredentialsMessage(name, username, password) {
-  const appUrl = window.location.origin;
+  const appUrl = 'https://guilops.github.io/gcoder-appAr/';
   return `Olá ${name}! 🎉\n\nSeu *Acesso Vitalício* ao *Ar no Preço Certo* foi liberado!\n\n🔗 *Link do App:* ${appUrl}\n👤 *Usuário:* ${username}\n🔑 *Senha:* ${password}\n\n_Dica: Cada licença funciona em 1 aparelho conectado por vez._`;
 }
 

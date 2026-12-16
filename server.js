@@ -89,6 +89,7 @@ function sanitizeUser(row) {
     phone: row.phone || '',
     role: row.role,
     plan: row.plan || 'vitalicio',
+    mustChangePassword: Boolean(row.must_change_password),
     isActive: Boolean(row.is_active),
     activationCode: row.activation_code || null,
     isOnline,
@@ -147,6 +148,13 @@ async function requireAuth(req, res, next) {
       return res.status(401).json({
         error: 'SESSION_INVALIDATED',
         message: 'Sessão encerrada ou desconectada. Faça login novamente.'
+      });
+    }
+
+    if (user.must_change_password && req.path !== '/api/auth/change-password') {
+      return res.status(403).json({
+        error: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Troque sua senha temporária antes de continuar.'
       });
     }
 
@@ -364,6 +372,29 @@ app.post('/api/auth/heartbeat', requireAuth, async (req, res) => {
   try {
     await req.db.query('UPDATE users SET last_seen_at = NOW() WHERE id = $1', [req.user.id]);
     return res.json({ ok: true, ts: new Date().toISOString() });
+  } catch (err) {
+    return dbErrorResponse(res, err);
+  }
+});
+
+app.post('/api/auth/change-password', requireAuth, async (req, res) => {
+  try {
+    const newPassword = String(req.body.newPassword || '');
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: 'A nova senha deve ter pelo menos 8 caracteres.' });
+    }
+    const result = await req.db.query(
+      `UPDATE users
+       SET password_hash = $1, must_change_password = FALSE, updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [hashPassword(newPassword), req.user.id]
+    );
+    await req.db.query(
+      'UPDATE activation_requests SET issued_password_enc = NULL WHERE issued_username = $1',
+      [req.user.username]
+    );
+    return res.json({ ok: true, user: sanitizeUser(result.rows[0]) });
   } catch (err) {
     return dbErrorResponse(res, err);
   }
@@ -630,8 +661,8 @@ app.post('/api/admin/requests/:id/approve', requireAuth, requireAdmin, async (re
     const passwordHash = hashPassword(finalPassword);
 
     const userIns = await client.query(
-      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, is_active, activation_code)
-       VALUES ($1, $2, $3, 'user', 'vitalicio', $4, TRUE, $5)
+      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active, activation_code)
+       VALUES ($1, $2, $3, 'user', 'vitalicio', $4, TRUE, TRUE, $5)
        RETURNING *`,
       [finalUsername, ar.customer_name, ar.customer_phone, passwordHash, ar.request_code]
     );
@@ -716,8 +747,8 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
 
     const password = rawPass.length >= 4 ? rawPass : generateReadablePassword();
     const inserted = await req.db.query(
-      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, is_active)
-       VALUES ($1, $2, $3, $4, 'vitalicio', $5, TRUE)
+      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active)
+       VALUES ($1, $2, $3, $4, 'vitalicio', $5, TRUE, TRUE)
        RETURNING *`,
       [username, fullName, phone, role, hashPassword(password)]
     );
@@ -763,6 +794,7 @@ app.post('/api/admin/users/:id/reset-password', requireAuth, requireAdmin, async
     await req.db.query(
       `UPDATE users
        SET password_hash = $1,
+           must_change_password = TRUE,
            active_session_id = NULL,
            active_device_id = NULL,
            active_device_label = NULL,

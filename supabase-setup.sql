@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   role TEXT NOT NULL DEFAULT 'user', -- 'user' | 'admin'
   plan TEXT NOT NULL DEFAULT 'vitalicio',
   password_hash TEXT NOT NULL,
+  must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   activation_code TEXT,
   active_session_id TEXT,
@@ -24,6 +25,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_users_username_lower ON public.users (LOWER(username));
 CREATE INDEX IF NOT EXISTS idx_users_session ON public.users (active_session_id);
@@ -107,6 +110,7 @@ BEGIN
     'phone', COALESCE(u.phone, ''),
     'role', u.role,
     'plan', COALESCE(u.plan, 'vitalicio'),
+    'mustChangePassword', COALESCE(u.must_change_password, FALSE),
     'isActive', u.is_active,
     'activationCode', u.activation_code,
     'isOnline', v_online,
@@ -388,6 +392,40 @@ BEGIN
       updated_at = NOW()
   WHERE active_session_id = p_token;
   RETURN jsonb_build_object('ok', TRUE);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.ar_change_password(p_token TEXT, p_new_password TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions, pg_temp
+AS $$
+DECLARE
+  v_user public.users;
+  v_pass TEXT := COALESCE(p_new_password, '');
+BEGIN
+  IF length(v_pass) < 8 THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'A nova senha deve ter pelo menos 8 caracteres.');
+  END IF;
+
+  SELECT * INTO v_user FROM public.users WHERE active_session_id = p_token AND is_active = TRUE LIMIT 1;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 401, 'error', 'UNAUTHORIZED', 'message', 'Sessão inválida.');
+  END IF;
+
+  UPDATE public.users
+  SET password_hash = extensions.crypt(v_pass, extensions.gen_salt('bf', 10)),
+      must_change_password = FALSE,
+      updated_at = NOW()
+  WHERE id = v_user.id
+  RETURNING * INTO v_user;
+
+  UPDATE public.activation_requests
+  SET issued_password_enc = NULL
+  WHERE issued_username = v_user.username;
+
+  RETURN jsonb_build_object('ok', TRUE, 'user', public._ar_sanitize_user(v_user));
 END;
 $$;
 
@@ -717,10 +755,10 @@ BEGIN
     v_final_pass := public._ar_gen_password();
   END IF;
 
-  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, is_active, activation_code)
+  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active, activation_code)
   VALUES (
     v_final_user, v_req.customer_name, v_req.customer_phone, 'user', 'vitalicio',
-    extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, v_req.request_code
+    extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, TRUE, v_req.request_code
   )
   RETURNING * INTO v_new_user;
 
@@ -825,8 +863,8 @@ BEGIN
 
   v_final_pass := CASE WHEN length(v_raw_pass) >= 4 THEN v_raw_pass ELSE public._ar_gen_password() END;
 
-  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, is_active)
-  VALUES (v_final_user, v_name, trim(COALESCE(p_phone, '')), v_role, 'vitalicio', extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE)
+  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active)
+  VALUES (v_final_user, v_name, trim(COALESCE(p_phone, '')), v_role, 'vitalicio', extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, TRUE)
   RETURNING * INTO v_new;
 
   INSERT INTO public.user_workspaces (user_id) VALUES (v_new.id) ON CONFLICT (user_id) DO NOTHING;
@@ -878,6 +916,7 @@ BEGIN
 
   UPDATE public.users
   SET password_hash = extensions.crypt(v_pass, extensions.gen_salt('bf', 10)),
+      must_change_password = TRUE,
       active_session_id = NULL, active_device_id = NULL, active_device_label = NULL, updated_at = NOW()
   WHERE id = p_user_id;
 
@@ -947,6 +986,7 @@ REVOKE EXECUTE ON FUNCTION public.ar_admin_bootstrap(TEXT, TEXT, TEXT, TEXT, TEX
 REVOKE EXECUTE ON FUNCTION public.ar_login(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_me(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_heartbeat(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.ar_change_password(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_logout(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_get_workspace(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_save_workspace(TEXT, JSONB, JSONB, JSONB, JSONB) FROM PUBLIC;
@@ -968,6 +1008,7 @@ GRANT EXECUTE ON FUNCTION public.ar_admin_bootstrap(TEXT, TEXT, TEXT, TEXT, TEXT
 GRANT EXECUTE ON FUNCTION public.ar_login(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_me(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_heartbeat(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ar_change_password(TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_logout(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_get_workspace(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_save_workspace(TEXT, JSONB, JSONB, JSONB, JSONB) TO anon, authenticated;
