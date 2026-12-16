@@ -1,9 +1,11 @@
-const CACHE_NAME = 'ar-no-preco-v7';
+const CACHE_NAME = 'ar-no-preco-v8';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
+  './brand-mark.svg',
+  './icon-maskable.svg',
   './icon-192.png',
   './icon-512.png',
   './gcoder-logo-black.svg',

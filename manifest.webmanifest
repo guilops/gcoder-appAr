@@ -20,7 +20,7 @@
     "utilities"
   ],
   "prefer_related_applications": false,
-  "background_color": "#f8fafc",
+  "background_color": "#071522",
   "theme_color": "#0f766e",
   "launch_handler": {
     "client_mode": [
@@ -127,7 +127,7 @@
       "purpose": "maskable"
     },
     {
-      "src": "icon.svg",
+      "src": "brand-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

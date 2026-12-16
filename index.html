@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#071522">
   <meta name="description" content="Crie orçamentos profissionais de ar-condicionado por voz ou manualmente.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ar no Preço">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="brand-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="icon-maskable.svg">
+  <link rel="apple-touch-icon" href="brand-mark.svg">
+  <meta name="msapplication-TileImage" content="brand-mark.svg">
   <title>Ar no Preço Certo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -74,17 +75,31 @@
       *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
     }
     .item-row { display:grid; grid-template-columns:1fr auto auto; gap:6px; align-items:center; }
+    #app-launch-screen { position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:#071522; color:#fff; transition:opacity .35s ease, visibility .35s ease; }
+    #app-launch-screen.is-ready { opacity:0; visibility:hidden; pointer-events:none; }
+    .launch-mark { width:104px; height:104px; filter:drop-shadow(0 16px 28px rgba(6,182,212,.22)); animation:launchFloat 1.8s ease-in-out infinite; }
+    .launch-kicker { color:#67e8f9; letter-spacing:.18em; font-size:10px; font-weight:800; text-transform:uppercase; }
+    @keyframes launchFloat { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-5px) scale(1.025); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50">
+
+<div id="app-launch-screen" aria-label="Abrindo Ar no Preço Certo">
+  <div class="text-center">
+    <img class="launch-mark" src="brand-mark.svg" alt="Ar no Preço Certo">
+    <p class="launch-kicker mt-6">Climatização profissional</p>
+    <p class="text-2xl font-black tracking-tight mt-2">Ar no Preço Certo</p>
+    <p class="text-xs text-slate-400 mt-2">Orçamentos em poucos segundos</p>
+  </div>
+</div>
 
 <!-- ===== MODAL / TELA DE LOGIN & ACESSO ===== -->
 <div id="demo-login-modal" class="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col fade-up my-auto">
     <!-- Header do Login -->
     <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-teal-800 p-5 text-white text-center relative">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs mb-2.5 shadow-inner">
-        <i class="fa-solid fa-snowflake text-2xl text-white"></i>
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-xs mb-2.5 shadow-inner overflow-hidden">
+        <img src="brand-mark.svg" alt="Ar no Preço Certo" class="w-full h-full object-cover">
       </div>
       <h2 class="text-xl font-extrabold tracking-tight">Ar no Preço Certo</h2>
       <p class="text-xs text-brand-100 mt-0.5 font-medium">Orçamentos profissionais por voz em segundos</p>
@@ -214,8 +229,8 @@
   <!-- ===== HEADER ===== -->
   <header class="bg-white px-4 pt-3.5 pb-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-100 shadow-sm">
     <button onclick="openView('orcamentos')" class="flex items-center gap-2 cursor-pointer min-w-0">
-      <div class="bg-brand-600 text-white p-2 rounded-xl shadow flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-snowflake text-base"></i>
+      <div class="w-10 h-10 rounded-xl shadow overflow-hidden flex items-center justify-center shrink-0">
+        <img src="brand-mark.svg" alt="" class="w-full h-full object-cover">
       </div>
       <div class="text-left min-w-0">
         <span class="text-base font-extrabold text-brand-600 leading-none block truncate">Ar no Preço Certo</span>
@@ -367,16 +382,9 @@
       <!-- Footer do Menu -->
       <div class="p-4 border-t border-slate-100 bg-slate-50 text-center space-y-2">
         <p class="text-[11px] text-slate-400 font-medium">Ar no Preço Certo • Climatização Profissional</p>
-        <div class="pt-2 border-t border-slate-200/60 flex flex-col items-center justify-center gap-1.5">
-          <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-            <span>Desenvolvido por</span>
-            <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:opacity-80 transition">
-              <img src="gcoder-logo-black.svg" alt="gcoder" class="h-3.5 w-auto inline-block">
-            </a>
-          </div>
-          <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-700 transition hover:underline">
-            <span>gcoder.com.br</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+        <div class="pt-2 border-t border-slate-200/60 flex items-center justify-center">
+          <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:opacity-75 transition" title="Acessar gcoder.com.br">
+            <img src="gcoder-logo-black.svg" alt="gcoder" class="h-4 w-auto inline-block">
           </a>
         </div>
       </div>
@@ -982,15 +990,8 @@
 
     <!-- ===== RODAPÉ INSTITUCIONAL ===== -->
     <footer class="mt-8 mb-4 px-4 text-center flex flex-col items-center justify-center gap-2">
-      <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
-        <span>Desenvolvido por</span>
-        <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:opacity-80 transition" title="Acessar gcoder.com.br">
-          <img src="gcoder-logo-black.svg" alt="gcoder" class="h-4 w-auto inline-block">
-        </a>
-      </div>
-      <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 transition hover:underline">
-        <span>gcoder.com.br</span>
-        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+      <a href="https://gcoder.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:opacity-75 transition" title="Acessar gcoder.com.br">
+        <img src="gcoder-logo-black.svg" alt="gcoder" class="h-4 w-auto inline-block">
       </a>
       <p class="text-[10px] text-slate-400">© Ar no Preço Certo • Todos os direitos reservados</p>
     </footer>
@@ -4854,6 +4855,10 @@ function pickServico(id) {
 
 // ===================== STARTUP =====================
 document.addEventListener('DOMContentLoaded', () => {
+  const launchScreen = document.getElementById('app-launch-screen');
+  if (launchScreen) {
+    window.setTimeout(() => launchScreen.classList.add('is-ready'), 650);
+  }
   renderItemRows();
   init();
 
