@@ -145,6 +145,20 @@ test('frontend index.html: valid JS syntax, updated Pix/pricing, clean hamburger
   assert.ok(brCode.includes('19.90'));
   assert.ok(brCode.includes('GUILHERME LOPES'));
   assert.ok(brCode.includes('AR7K9M2'));
+
+  // CEP mask, formatted address, and spoken visit date/time helpers
+  assert.equal(sandbox.formatCepMask('01310100'), '01310-100');
+  assert.equal(
+    sandbox.buildFormattedAddress({ rua: 'Av Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP', cep: '01310100' }),
+    'Av Paulista, 1000 - Bela Vista - São Paulo/SP - CEP 01310-100'
+  );
+  assert.equal(sandbox.parseSpokenVisitDate('data 20/12/2026'), '2026-12-20');
+  assert.equal(sandbox.parseSpokenVisitDate('visita dia 5 de janeiro de 2027'), '2027-01-05');
+  assert.equal(sandbox.parseSpokenVisitTime('as 14:30'), '14:30');
+  assert.ok(html.includes('id="f-cep"'));
+  assert.ok(html.includes('id="f-data-visita"'));
+  assert.ok(html.includes('id="result-agenda-block"'));
+  assert.ok(html.includes('viacep.com.br/ws/'));
 });
 
 test('supabase setup & adapter: SQL defines RLS + all RPCs and frontend routes to Supabase REST RPC', async () => {

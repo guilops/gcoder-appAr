@@ -386,12 +386,68 @@
   <!-- ===== MAIN CONTENT AREA ===== -->
   <main class="flex-1 pb-28" id="main-scroll">
 
-    <!-- ===== VIEW: ORÇAMENTOS (PRINCIPAL) ===== -->
+    <!-- ===== VIEW: ORÇAMENTOS (HOME APP) ===== -->
     <div id="view-orcamentos" class="p-4 space-y-4">
-      <!-- Contagem e título -->
-      <div>
-        <p class="text-xs text-slate-500" id="orcamentos-count-label">0 orçamentos</p>
-        <h1 class="text-2xl font-extrabold text-slate-800">Orçamentos</h1>
+      <!-- Hero App Card (inspirado no layout app tablet/mobile) -->
+      <div class="bg-gradient-to-br from-teal-800 via-brand-600 to-cyan-700 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center shadow-inner">
+                <i class="fa-solid fa-wind text-2xl text-cyan-100"></i>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-100/90" id="orcamentos-count-label">0 orçamentos</p>
+                <h1 class="text-xl font-black tracking-tight leading-tight">Ar no Preço Certo</h1>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold uppercase tracking-wider">App Voz</span>
+          </div>
+
+          <!-- Onda sonora visual -->
+          <div class="bg-slate-900/25 border border-white/15 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1 flex-1 h-7 justify-center" aria-hidden="true">
+              <span class="w-1 bg-cyan-200/70 rounded-full h-2"></span>
+              <span class="w-1 bg-cyan-200/80 rounded-full h-4"></span>
+              <span class="w-1 bg-white/90 rounded-full h-6"></span>
+              <span class="w-1 bg-cyan-200 rounded-full h-3"></span>
+              <span class="w-1 bg-white rounded-full h-7"></span>
+              <span class="w-1 bg-cyan-100 rounded-full h-5"></span>
+              <span class="w-1 bg-white rounded-full h-6"></span>
+              <span class="w-1 bg-cyan-200 rounded-full h-3"></span>
+              <span class="w-1 bg-white/90 rounded-full h-5"></span>
+              <span class="w-1 bg-cyan-200/80 rounded-full h-4"></span>
+              <span class="w-1 bg-cyan-200/70 rounded-full h-2"></span>
+            </div>
+            <span class="text-[11px] font-bold text-cyan-50 shrink-0">Fale e gere o PDF</span>
+          </div>
+
+          <!-- 2 Botões Grandes estilo App (Voz + Manual) -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="openQuoteModalWithVoice()"
+              class="bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl p-4 shadow-md border border-white/20 flex flex-col items-center justify-center gap-2 text-center transition active:scale-95 min-h-[108px]">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-microphone"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-black leading-tight">Ditar por Voz</span>
+                <span class="block text-[10px] text-emerald-50 font-semibold mt-0.5">Toque e fale</span>
+              </div>
+            </button>
+
+            <button type="button" onclick="openQuoteModal()"
+              class="bg-amber-500 hover:bg-amber-400 text-white rounded-2xl p-4 shadow-md border border-white/20 flex flex-col items-center justify-center gap-2 text-center transition active:scale-95 min-h-[108px]">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-file-pen"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-black leading-tight">Novo Manual</span>
+                <span class="block text-[10px] text-amber-50 font-semibold mt-0.5">Preencher rápido</span>
+              </div>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Sub-tabs -->
@@ -941,13 +997,30 @@
 
   </main>
 
-  <!-- ===== FAB ===== -->
-  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40" id="fab-wrap">
-    <button onclick="openQuoteModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-7 py-4 rounded-full shadow-2xl shadow-brand-600/40 flex items-center gap-2.5 font-bold text-sm transition active:scale-95 border-2 border-white/20">
-      <i class="fa-solid fa-microphone text-base"></i>
-      <span>Novo orçamento</span>
-    </button>
-  </div>
+  <!-- ===== BOTTOM APP BAR (APK & SITE RESPONSIVO) ===== -->
+  <nav id="fab-wrap" aria-label="Navegação do aplicativo" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+    <div class="grid grid-cols-5 items-center gap-1">
+      <button type="button" onclick="openView('orcamentos')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-brand-700 hover:bg-brand-50 transition active:scale-95">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Início</span>
+      </button>
+      <button type="button" onclick="openView('servicos')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition active:scale-95">
+        <i class="fa-solid fa-list-check text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Serviços</span>
+      </button>
+      <button type="button" onclick="openQuoteModalWithVoice()" aria-label="Novo orçamento por voz" class="-mt-6 mx-auto w-14 h-14 rounded-full bg-gradient-to-br from-brand-600 to-teal-700 hover:from-brand-500 hover:to-teal-600 text-white shadow-xl shadow-brand-600/35 border-4 border-white flex items-center justify-center transition active:scale-95">
+        <i class="fa-solid fa-microphone text-xl"></i>
+      </button>
+      <button type="button" onclick="openView('pagamento')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition active:scale-95">
+        <i class="fa-solid fa-credit-card text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Pagamento</span>
+      </button>
+      <button type="button" onclick="openView('meus-dados')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition active:scale-95">
+        <i class="fa-solid fa-building text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Dados</span>
+      </button>
+    </div>
+  </nav>
 
 </div><!-- /app -->
 
@@ -997,7 +1070,7 @@
           <button type="button" onclick="toggleVoiceTips()" class="text-amber-600 hover:text-amber-800"><i class="fa-solid fa-xmark text-xs"></i></button>
         </div>
         <p class="text-[11px] text-amber-800/90 leading-relaxed">
-          Fale naturalmente: <em>"Cliente Carlos, telefone 11988887777, endereço Rua das Flores 123, descrição instalação de ar split, mão de obra quatrocentos e cinquenta reais e materiais cento e oitenta reais."</em>
+          Fale naturalmente: <em>"Cliente Carlos, telefone 11988887777, CEP 01310-100, número 123, data 20/12/2026, serviço instalação de ar split, mão de obra quatrocentos e cinquenta reais."</em>
         </p>
         <p class="text-[11px] text-amber-900 font-semibold">
           💡 Ao terminar de falar, toque no botão vermelho <strong>"Parar e preencher"</strong>!
@@ -1026,29 +1099,71 @@
         </div>
       </div>
 
-      <!-- 1. Dados do Cliente -->
+      <!-- 1. Dados do Cliente & Endereço com CEP -->
       <div class="space-y-3">
         <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">1. Dados do Cliente <span class="text-rose-500 font-semibold normal-case text-[10px]">*obrigatórios</span></h4>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Nome do Cliente <span class="text-rose-500">*</span></label>
-            <input type="text" id="f-nome" placeholder="João da Silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+            <input type="text" id="f-nome" placeholder="João da Silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">WhatsApp / Telefone <span class="text-rose-500">*</span></label>
-            <input type="text" id="f-telefone" placeholder="(11) 99999-9999" oninput="maskPhone(this)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+            <input type="text" id="f-telefone" placeholder="(11) 99999-9999" oninput="maskPhone(this)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Endereço Completo <span class="text-rose-500">*</span></label>
-          <input type="text" id="f-endereco" placeholder="Rua das Flores, 123 - Apto 42" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">CEP</label>
+            <div class="flex gap-1">
+              <input type="text" id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="onCepInput(this)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+              <button type="button" onclick="buscarCepManual()" title="Buscar CEP" class="px-2.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 text-xs shrink-0">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+            <p id="cep-status" class="text-[10px] text-slate-400 mt-0.5 hidden"></p>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Endereço / Rua <span class="text-rose-500">*</span></label>
+            <input type="text" id="f-endereco" placeholder="Rua das Flores" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Número</label>
+            <input type="text" id="f-numero" placeholder="123" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Bairro</label>
+            <input type="text" id="f-bairro" placeholder="Centro" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Cidade</label>
+            <input type="text" id="f-cidade" placeholder="São Paulo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">UF</label>
+            <input type="text" id="f-estado" maxlength="2" placeholder="SP" oninput="this.value=this.value.toUpperCase()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs uppercase focus:outline-none focus:border-brand-500 transition">
+          </div>
         </div>
       </div>
 
-      <!-- 2. Aparelho -->
+      <!-- 2. Aparelho & Data da Visita -->
       <div class="space-y-3">
-        <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">2. Aparelho / Serviço <span class="text-rose-500">*</span></h4>
-        <input type="text" id="f-aparelho" placeholder="Split 12.000 BTUs - Instalação" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+        <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">2. Aparelho / Serviço & Visita <span class="text-rose-500">*</span></h4>
+        <input type="text" id="f-aparelho" placeholder="Split 12.000 BTUs - Instalação" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-brand-500 transition">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Data da Visita</label>
+            <input type="date" id="f-data-visita" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Horário (opcional)</label>
+            <input type="time" id="f-hora-visita" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 transition">
+          </div>
+        </div>
       </div>
 
       <!-- 3. Itens -->
@@ -1137,6 +1252,29 @@
         <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Cliente</p>
         <p class="font-bold text-slate-800" id="result-cliente-nome">—</p>
         <p class="text-xs text-slate-500" id="result-cliente-info">—</p>
+        <p class="text-xs font-semibold text-brand-700 hidden" id="result-visita-info"></p>
+      </div>
+
+      <!-- Agenda da Visita (visível quando aprovado) -->
+      <div id="result-agenda-block" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-emerald-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-check text-emerald-600"></i> Vincular Visita na Agenda
+          </span>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Aprovado</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="result-agenda-date" onchange="updateVisitDateFromResult()" class="bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
+          <input type="time" id="result-agenda-time" onchange="updateVisitDateFromResult()" class="bg-white border border-emerald-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openGoogleCalendarForQuote()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-google"></i> Google Agenda
+          </button>
+          <button type="button" onclick="downloadIcsForQuote()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-calendar-plus"></i> Salvar (.ics)
+          </button>
+        </div>
       </div>
 
       <!-- Itens -->
@@ -2672,13 +2810,15 @@ function openQuoteModal(preloaded) {
   cancelVoiceOnModalClose();
   if (!preloaded) {
     itemRows = [];
-    ['f-nome','f-telefone','f-endereco','f-aparelho'].forEach(id => {
+    ['f-nome','f-telefone','f-cep','f-endereco','f-numero','f-bairro','f-cidade','f-estado','f-aparelho','f-data-visita','f-hora-visita'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
         el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
       }
     });
+    const cepSt = document.getElementById('cep-status');
+    if (cepSt) { cepSt.textContent = ''; cepSt.classList.add('hidden'); }
     currentOrcamento = null;
   } else {
     const rawItems = preloaded.itens || preloaded.items || [];
@@ -2689,9 +2829,16 @@ function openQuoteModal(preloaded) {
     }));
     document.getElementById('f-nome').value = preloaded.clienteNome || preloaded.clientName || '';
     document.getElementById('f-telefone').value = preloaded.clienteTelefone || preloaded.clientPhone || '';
-    document.getElementById('f-endereco').value = preloaded.clienteEndereco || preloaded.clientAddress || '';
+    if (document.getElementById('f-cep')) document.getElementById('f-cep').value = preloaded.cep || '';
+    document.getElementById('f-endereco').value = preloaded.rua || preloaded.clienteEndereco || preloaded.clientAddress || '';
+    if (document.getElementById('f-numero')) document.getElementById('f-numero').value = preloaded.numero || '';
+    if (document.getElementById('f-bairro')) document.getElementById('f-bairro').value = preloaded.bairro || '';
+    if (document.getElementById('f-cidade')) document.getElementById('f-cidade').value = preloaded.cidade || '';
+    if (document.getElementById('f-estado')) document.getElementById('f-estado').value = preloaded.estado || '';
     document.getElementById('f-aparelho').value = preloaded.aparelho || preloaded.serviceDesc || preloaded.descricao || '';
-    ['f-nome','f-telefone','f-endereco','f-aparelho'].forEach(id => {
+    if (document.getElementById('f-data-visita')) document.getElementById('f-data-visita').value = preloaded.dataVisita || '';
+    if (document.getElementById('f-hora-visita')) document.getElementById('f-hora-visita').value = preloaded.horaVisita || '';
+    ['f-nome','f-telefone','f-cep','f-endereco','f-numero','f-bairro','f-cidade','f-estado','f-aparelho'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
     });
@@ -2700,6 +2847,126 @@ function openQuoteModal(preloaded) {
   renderItemRows();
   resetVoiceUIIdle();
   document.getElementById('quote-modal').classList.remove('hidden');
+}
+
+function openQuoteModalWithVoice() {
+  openQuoteModal();
+  setTimeout(() => {
+    if (!isListening && !isVoiceStopping) startVoice();
+  }, 150);
+}
+
+function formatCepMask(val) {
+  const d = String(val || '').replace(/\D/g, '').slice(0, 8);
+  return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+}
+
+let lastCepLookedUp = '';
+function onCepInput(input) {
+  input.value = formatCepMask(input.value);
+  const d = input.value.replace(/\D/g, '');
+  if (d.length === 8 && d !== lastCepLookedUp) {
+    lookupCep(d);
+  }
+}
+
+function buscarCepManual() {
+  const cepEl = document.getElementById('f-cep');
+  const d = (cepEl ? cepEl.value : '').replace(/\D/g, '');
+  if (d.length !== 8) {
+    showToast('Informe um CEP válido com 8 dígitos.');
+    if (cepEl) cepEl.focus();
+    return;
+  }
+  lookupCep(d, true);
+}
+
+async function lookupCep(cepDigits, force = false) {
+  const d = String(cepDigits || '').replace(/\D/g, '');
+  if (d.length !== 8) return false;
+  if (!force && d === lastCepLookedUp) return false;
+  lastCepLookedUp = d;
+
+  const cepEl = document.getElementById('f-cep');
+  if (cepEl) cepEl.value = formatCepMask(d);
+
+  const cepSt = document.getElementById('cep-status');
+  if (cepSt) {
+    cepSt.textContent = 'Buscando CEP...';
+    cepSt.className = 'text-[10px] text-brand-600 font-semibold mt-0.5';
+  }
+
+  let data = null;
+  try {
+    const resp = await fetch('https://viacep.com.br/ws/' + d + '/json/');
+    if (resp.ok) {
+      const json = await resp.json();
+      if (json && !json.erro) {
+        data = {
+          logradouro: json.logradouro || '',
+          bairro: json.bairro || '',
+          cidade: json.localidade || '',
+          estado: json.uf || ''
+        };
+      }
+    }
+  } catch {}
+
+  if (!data) {
+    try {
+      const resp2 = await fetch('https://brasilapi.com.br/api/cep/v1/' + d);
+      if (resp2.ok) {
+        const json2 = await resp2.json();
+        if (json2 && !json2.errors) {
+          data = {
+            logradouro: json2.street || '',
+            bairro: json2.neighborhood || '',
+            cidade: json2.city || '',
+            estado: json2.state || ''
+          };
+        }
+      }
+    } catch {}
+  }
+
+  if (data) {
+    const ruaEl = document.getElementById('f-endereco');
+    const bairroEl = document.getElementById('f-bairro');
+    const cidadeEl = document.getElementById('f-cidade');
+    const estadoEl = document.getElementById('f-estado');
+    const numEl = document.getElementById('f-numero');
+
+    if (ruaEl && data.logradouro) ruaEl.value = data.logradouro;
+    if (bairroEl && data.bairro) bairroEl.value = data.bairro;
+    if (cidadeEl && data.cidade) cidadeEl.value = data.cidade;
+    if (estadoEl && data.estado) estadoEl.value = data.estado.toUpperCase();
+
+    if (cepSt) {
+      cepSt.textContent = 'CEP encontrado!';
+      cepSt.className = 'text-[10px] text-emerald-600 font-semibold mt-0.5';
+    }
+    if (numEl && !numEl.value && !force) {
+      // mantém foco suave se estiver digitando manualmente
+    }
+    return true;
+  }
+
+  if (cepSt) {
+    cepSt.textContent = 'CEP não encontrado.';
+    cepSt.className = 'text-[10px] text-rose-500 font-semibold mt-0.5';
+  }
+  return false;
+}
+
+function buildFormattedAddress({ rua, numero, bairro, cidade, estado, cep }) {
+  const parts = [];
+  if (rua) parts.push(numero ? `${rua}, ${numero}` : rua);
+  else if (numero) parts.push(`Nº ${numero}`);
+  if (bairro) parts.push(bairro);
+  const cityUf = [cidade, estado].filter(Boolean).join('/');
+  if (cityUf) parts.push(cityUf);
+  if (cep) parts.push('CEP ' + formatCepMask(cep));
+  return parts.join(' - ');
 }
 
 function closeQuoteModal() {
@@ -2854,8 +3121,16 @@ function getFormData() {
 
   const clienteNome = document.getElementById('f-nome').value.trim();
   const clienteTelefone = document.getElementById('f-telefone').value.trim();
-  const clienteEndereco = document.getElementById('f-endereco').value.trim();
+  const cep = (document.getElementById('f-cep')?.value || '').trim();
+  const rua = document.getElementById('f-endereco').value.trim();
+  const numero = (document.getElementById('f-numero')?.value || '').trim();
+  const bairro = (document.getElementById('f-bairro')?.value || '').trim();
+  const cidade = (document.getElementById('f-cidade')?.value || '').trim();
+  const estado = (document.getElementById('f-estado')?.value || '').trim().toUpperCase();
+  const clienteEndereco = buildFormattedAddress({ rua, numero, bairro, cidade, estado, cep }) || rua;
   const aparelho = document.getElementById('f-aparelho').value.trim();
+  const dataVisita = (document.getElementById('f-data-visita')?.value || '').trim();
+  const horaVisita = (document.getElementById('f-hora-visita')?.value || '').trim();
 
   return {
     id: currentOrcamento ? currentOrcamento.id : genId(),
@@ -2864,6 +3139,14 @@ function getFormData() {
     clienteNome,
     clienteTelefone,
     clienteEndereco,
+    cep,
+    rua,
+    numero,
+    bairro,
+    cidade,
+    estado,
+    dataVisita,
+    horaVisita,
     aparelho,
     clientName: clienteNome,
     clientPhone: clienteTelefone,
@@ -2988,6 +3271,33 @@ function openResultModal(raw) {
   document.getElementById('result-cliente-nome').textContent = cNome;
   document.getElementById('result-cliente-info').textContent = [cTel, cEnd].filter(Boolean).join(' · ') || cServ || '—';
 
+  const visitaInfoEl = document.getElementById('result-visita-info');
+  if (visitaInfoEl) {
+    if (o.dataVisita) {
+      const brDate = formatVisitDateBR(o.dataVisita);
+      visitaInfoEl.textContent = '📅 Visita agendada: ' + brDate + (o.horaVisita ? ' às ' + o.horaVisita : '');
+      visitaInfoEl.classList.remove('hidden');
+    } else {
+      visitaInfoEl.classList.add('hidden');
+    }
+  }
+
+  const agendaBlock = document.getElementById('result-agenda-block');
+  if (agendaBlock) {
+    const isApproved = o.status === 'aprovado';
+    agendaBlock.classList.toggle('hidden', !isApproved);
+    if (isApproved) {
+      const agDate = document.getElementById('result-agenda-date');
+      const agTime = document.getElementById('result-agenda-time');
+      if (agDate) agDate.value = o.dataVisita || new Date().toISOString().slice(0, 10);
+      if (agTime) agTime.value = o.horaVisita || '09:00';
+      if (!o.dataVisita && agDate && agDate.value) {
+        o.dataVisita = agDate.value;
+        o.horaVisita = agTime ? agTime.value : '09:00';
+      }
+    }
+  }
+
   // Itens
   const rawItems = (o.itens || o.items || []).map(it => ({
     desc: it.desc || 'Item',
@@ -3068,12 +3378,114 @@ function marcarAprovado() {
   const idx = orcamentos.findIndex(o => o.id === currentOrcamento.id);
   if (idx >= 0) {
     orcamentos[idx].status = 'aprovado';
+    if (!orcamentos[idx].dataVisita) {
+      orcamentos[idx].dataVisita = new Date().toISOString().slice(0, 10);
+      if (!orcamentos[idx].horaVisita) orcamentos[idx].horaVisita = '09:00';
+    }
     currentOrcamento = orcamentos[idx];
   }
   saveData();
   renderAll();
   openResultModal(currentOrcamento);
-  showToast('Marcado como aprovado!');
+  showToast('Marcado como aprovado! Você já pode vincular na agenda.');
+}
+
+function formatVisitDateBR(ymd) {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '';
+  const [y, m, d] = ymd.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function updateVisitDateFromResult() {
+  if (!currentOrcamento) return;
+  const agDate = document.getElementById('result-agenda-date');
+  const agTime = document.getElementById('result-agenda-time');
+  const newDate = agDate ? agDate.value : '';
+  const newTime = agTime ? agTime.value : '';
+  currentOrcamento.dataVisita = newDate;
+  currentOrcamento.horaVisita = newTime;
+  const idx = orcamentos.findIndex(o => o.id === currentOrcamento.id);
+  if (idx >= 0) {
+    orcamentos[idx].dataVisita = newDate;
+    orcamentos[idx].horaVisita = newTime;
+  }
+  saveData();
+  const visitaInfoEl = document.getElementById('result-visita-info');
+  if (visitaInfoEl) {
+    if (newDate) {
+      visitaInfoEl.textContent = '📅 Visita agendada: ' + formatVisitDateBR(newDate) + (newTime ? ' às ' + newTime : '');
+      visitaInfoEl.classList.remove('hidden');
+    } else {
+      visitaInfoEl.classList.add('hidden');
+    }
+  }
+  showToast('Data da visita salva no orçamento!');
+}
+
+function getCalendarEventDetails() {
+  const o = getDisplayQuote(currentOrcamento || {});
+  const agDate = document.getElementById('result-agenda-date');
+  const agTime = document.getElementById('result-agenda-time');
+  const dateStr = (agDate && agDate.value) || o.dataVisita || new Date().toISOString().slice(0, 10);
+  const timeStr = (agTime && agTime.value) || o.horaVisita || '09:00';
+  const [yr, mo, dy] = dateStr.split('-').map(Number);
+  const [hr, mn] = timeStr.split(':').map(Number);
+  const start = new Date(yr, (mo || 1) - 1, dy || 1, hr || 9, mn || 0, 0);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+  const title = `Visita Técnica: ${o.clienteNome || 'Cliente'} - ${o.aparelho || 'Climatização'}`;
+  const location = o.clienteEndereco || '';
+  const details = [
+    `Cliente: ${o.clienteNome || 'Cliente'}`,
+    o.clienteTelefone ? `WhatsApp: ${o.clienteTelefone}` : '',
+    o.aparelho ? `Serviço: ${o.aparelho}` : '',
+    `Valor Total: ${formatBRL(o.total || 0)}`
+  ].filter(Boolean).join('\n');
+
+  return { title, location, details, startIso: fmt(start), endIso: fmt(end), dateStr };
+}
+
+function openGoogleCalendarForQuote() {
+  updateVisitDateFromResult();
+  const ev = getCalendarEventDetails();
+  const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(ev.title)
+    + '&dates=' + encodeURIComponent(ev.startIso + '/' + ev.endIso)
+    + '&details=' + encodeURIComponent(ev.details)
+    + '&location=' + encodeURIComponent(ev.location);
+  window.open(url, '_blank');
+  showToast('Abrindo Google Agenda...');
+}
+
+function downloadIcsForQuote() {
+  updateVisitDateFromResult();
+  const ev = getCalendarEventDetails();
+  const escIcs = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Ar no Preco Certo//Agenda//PT-BR',
+    'BEGIN:VEVENT',
+    'UID:' + (currentOrcamento ? currentOrcamento.id : Date.now()) + '@arnoprecocerto',
+    'DTSTART:' + ev.startIso,
+    'DTEND:' + ev.endIso,
+    'SUMMARY:' + escIcs(ev.title),
+    'DESCRIPTION:' + escIcs(ev.details),
+    'LOCATION:' + escIcs(ev.location),
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `visita-${ev.dateStr}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast('Arquivo de agenda (.ics) salvo!');
 }
 
 function excluirAtual() {
@@ -3122,6 +3534,8 @@ function sendWhatsApp() {
 
   let msg = `*ORÇAMENTO - ${empresa.toUpperCase()}*\n\n`;
   msg += `Olá ${nome}! Segue o seu orçamento:\n\n`;
+  if (o.clienteEndereco) msg += `📍 *Endereço:* ${o.clienteEndereco}\n`;
+  if (o.dataVisita) msg += `📅 *Data da Visita:* ${formatVisitDateBR(o.dataVisita)}${o.horaVisita ? ' às ' + o.horaVisita : ''}\n`;
   msg += `🔧 *Aparelho/Serviço:* ${o.aparelho || o.serviceDesc || 'Climatização'}\n\n`;
   msg += `📋 *Itens / Serviços:*\n`;
   const items = o.itens || o.items || [];
@@ -3272,9 +3686,13 @@ function generatePDF(quote) {
     let y = 49;
 
     // Bloco Cliente
+    const visitText = displayQ.dataVisita
+      ? cleanPDF(formatVisitDateBR(displayQ.dataVisita) + (displayQ.horaVisita ? ' as ' + displayQ.horaVisita : ''))
+      : '';
+    const clientBlockH = visitText ? 44 : 38;
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(margin, y, contentWidth, 36, 2.5, 2.5, 'FD');
+    doc.roundedRect(margin, y, contentWidth, clientBlockH, 2.5, 2.5, 'FD');
 
     doc.setFillColor(15, 118, 110);
     doc.roundedRect(margin + 4, y + 4, 3, 10, 1, 1, 'F');
@@ -3317,7 +3735,16 @@ function generatePDF(quote) {
     doc.setTextColor(15, 23, 42);
     doc.text(doc.splitTextToSize(serviceDesc, contentWidth - 30)[0] || serviceDesc, margin + 22, y + 32);
 
-    y += 44;
+    if (visitText) {
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(15, 118, 110);
+      doc.text('Data da Visita:', margin + 6, y + 38.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(15, 23, 42);
+      doc.text(visitText, margin + 32, y + 38.5);
+    }
+
+    y += clientBlockH + 8;
 
     const drawTableHeader = () => {
       doc.setFillColor(15, 118, 110);
@@ -4059,17 +4486,98 @@ function updateVoiceUI(listening, stopping = false) {
 }
 
 // ===================== PARSER INTELIGENTE DE VOZ =====================
+function parseSpokenVisitDate(normalized) {
+  const pad = n => String(n).padStart(2, '0');
+  const toYmd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  if (/\b(?:data|visita|agendar|dia)\s*(?:para\s*)?amanha\b|\bamanha\b/i.test(normalized)) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return toYmd(d);
+  }
+  if (/\b(?:data|visita|agendar|dia)\s*(?:para\s*)?hoje\b/i.test(normalized)) {
+    return toYmd(new Date());
+  }
+
+  const slashMatch = normalized.match(/(?:data(?:\s+da\s+visita)?|visita|dia|agendamento)?\s*(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/i);
+  if (slashMatch) {
+    const day = parseInt(slashMatch[1], 10);
+    const month = parseInt(slashMatch[2], 10);
+    let year = slashMatch[3] ? parseInt(slashMatch[3], 10) : new Date().getFullYear();
+    if (year < 100) year += 2000;
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+      return `${year}-${pad(month)}-${pad(day)}`;
+    }
+  }
+
+  const months = {
+    janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6,
+    julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12
+  };
+  const monthRegex = new RegExp('(?:data(?:\\s+da\\s+visita)?|visita|dia)?\\s*(\\d{1,2})\\s+de\\s+(' + Object.keys(months).join('|') + ')(?:\\s+de\\s+(\\d{4}))?', 'i');
+  const textDateMatch = normalized.match(monthRegex);
+  if (textDateMatch) {
+    const day = parseInt(textDateMatch[1], 10);
+    const month = months[textDateMatch[2].toLowerCase()];
+    const year = textDateMatch[3] ? parseInt(textDateMatch[3], 10) : new Date().getFullYear();
+    if (day >= 1 && day <= 31 && month) {
+      return `${year}-${pad(month)}-${pad(day)}`;
+    }
+  }
+  return '';
+}
+
+function parseSpokenVisitTime(normalized) {
+  const pad = n => String(n).padStart(2, '0');
+  const m = normalized.match(/(?:as|horario|hora)\s*(\d{1,2})(?:[:h](\d{2})|\s*horas?)?/i);
+  if (m) {
+    const hr = parseInt(m[1], 10);
+    const mn = m[2] ? parseInt(m[2], 10) : 0;
+    if (hr >= 0 && hr <= 23 && mn >= 0 && mn <= 59) {
+      return `${pad(hr)}:${pad(mn)}`;
+    }
+  }
+  return '';
+}
+
 function parseVoiceTranscript(text) {
   const original = text.trim();
   if (!original) return;
 
-  document.getElementById('f-nome').value = '';
-  document.getElementById('f-telefone').value = '';
-  document.getElementById('f-endereco').value = '';
-  document.getElementById('f-aparelho').value = '';
+  ['f-nome','f-telefone','f-cep','f-endereco','f-numero','f-bairro','f-cidade','f-estado','f-aparelho','f-data-visita','f-hora-visita'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
   itemRows = [];
 
   const normalized = original.normalize('NFD').replace(/\p{M}/gu, '');
+
+  const phoneWordMap = {
+    zero: '0', um: '1', uma: '1', dois: '2', duas: '2', tres: '3', quatro: '4', cinco: '5',
+    seis: '6', meia: '6', sete: '7', oito: '8', nove: '9'
+  };
+
+  // CEP falado: "CEP 01310-100", "cep 01310 100" ou dígitos falados por extenso
+  let cepDigits = '';
+  const cepMatch = normalized.match(/\bcep\s*(?:e|eh|:)?\s*([a-z0-9\s.-]{8,40}?)(?=\s+(?:numero|rua|avenida|endereco|data|visita|servico|aparelho|mao|material|valor)|$)/i);
+  if (cepMatch && cepMatch[1]) {
+    let cleanCep = cepMatch[1].toLowerCase();
+    for (const [w, d] of Object.entries(phoneWordMap)) {
+      cleanCep = cleanCep.replace(new RegExp('\\b' + w + '\\b', 'g'), d);
+    }
+    const onlyDigits = cleanCep.replace(/\D/g, '');
+    if (onlyDigits.length >= 8) cepDigits = onlyDigits.slice(0, 8);
+  } else {
+    const directCep = normalized.match(/\b(\d{5})[-\s](\d{3})\b/);
+    if (directCep) cepDigits = directCep[1] + directCep[2];
+  }
+
+  let numeroCasa = '';
+  const numCasaMatch = normalized.match(/\b(?:numero|n[ºo°]?)\s*(?:e|eh|:)?\s*(\d+[a-z]?)\b/i);
+  if (numCasaMatch && numCasaMatch[1]) numeroCasa = numCasaMatch[1].trim();
+
+  const visitDateYmd = parseSpokenVisitDate(normalized);
+  const visitTimeHm = parseSpokenVisitTime(normalized);
 
   let phoneDigits = '';
   const phoneSectionMatch = normalized.match(/(?:telefone|celular|whatsapp|whats|contato|fone)\s*(?:e|eh|:)?\s*([a-z0-9\s().-]{7,30})/i);
@@ -4078,11 +4586,6 @@ function parseVoiceTranscript(text) {
     const directPhoneMatch = normalized.match(/(?:\(?\b\d{2}\)?\s*)?(?:9\s*)?\d{4}[-\s]?\d{4}/);
     if (directPhoneMatch) rawPhoneCandidate = directPhoneMatch[0];
   }
-
-  const phoneWordMap = {
-    zero: '0', um: '1', uma: '1', dois: '2', duas: '2', tres: '3', quatro: '4', cinco: '5',
-    seis: '6', meia: '6', sete: '7', oito: '8', nove: '9'
-  };
 
   if (rawPhoneCandidate) {
     let cleanPhoneStr = rawPhoneCandidate.toLowerCase();
@@ -4094,11 +4597,11 @@ function parseVoiceTranscript(text) {
   }
 
   let clientName = '';
-  const nameMatch = normalized.match(/(?:orcamento\s+(?:para\s+)?(?:o\s+|a\s+)?(?:cliente\s+)?|cliente\s+(?:e|eh|se\s+chama)?|nome\s+(?:do\s+cliente\s+)?(?:e|eh)?)\s*([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|endereco|rua|avenida|servico|aparelho|mao|material|valor)|$)/i);
+  const nameMatch = normalized.match(/(?:orcamento\s+(?:para\s+)?(?:o\s+|a\s+)?(?:cliente\s+)?|cliente\s+(?:e|eh|se\s+chama)?|nome\s+(?:do\s+cliente\s+)?(?:e|eh)?)\s*([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|cep|endereco|rua|avenida|data|visita|servico|aparelho|mao|material|valor)|$)/i);
   if (nameMatch && nameMatch[1]) {
     clientName = nameMatch[1].trim();
   } else {
-    const firstStopMatch = normalized.match(/^([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|endereco|rua|avenida|servico|aparelho|instalacao|split|ar\s+condicionado|mao|material|valor)|$)/i);
+    const firstStopMatch = normalized.match(/^([a-z\s]+?)(?=\s+(?:telefone|celular|whatsapp|whats|cep|endereco|rua|avenida|data|visita|servico|aparelho|instalacao|split|ar\s+condicionado|mao|material|valor)|$)/i);
     if (firstStopMatch && firstStopMatch[1]) {
       clientName = firstStopMatch[1].replace(/^(?:orcamento\s+(?:para\s+)?|cliente\s+)/i, '').trim();
     }
@@ -4106,11 +4609,11 @@ function parseVoiceTranscript(text) {
   clientName = clientName.replace(/^(?:de|do|da|o|a|e|eh)\s+/i, '').trim();
 
   let address = '';
-  const addressMatch = normalized.match(/(?:endereco|local(?:\s+da\s+instalacao)?|rua|avenida|av\.?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:telefone|celular|whatsapp|servico|aparelho|split|ar\s+condicionado|mao|material|valor)|$)/i);
+  const addressMatch = normalized.match(/(?:endereco|local(?:\s+da\s+instalacao)?|rua|avenida|av\.?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:cep|numero|telefone|celular|whatsapp|data|visita|servico|aparelho|split|ar\s+condicionado|mao|material|valor)|$)/i);
   if (addressMatch && addressMatch[1]) address = addressMatch[1].trim();
 
   let service = '';
-  const serviceMatch = normalized.match(/(?:servico|aparelho|descricao(?:\s+do\s+servico)?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:mao|material|materiais|pecas|valor|preco|total)|$)/i);
+  const serviceMatch = normalized.match(/(?:servico|aparelho|descricao(?:\s+do\s+servico)?)\s*(?:e|eh|:)?\s*([a-z0-9\s,.-]+?)(?=\s+(?:data|visita|mao|material|materiais|pecas|valor|preco|total)|$)/i);
   if (serviceMatch && serviceMatch[1]) {
     service = serviceMatch[1].trim();
   } else {
@@ -4182,7 +4685,14 @@ function parseVoiceTranscript(text) {
   if (clientName) document.getElementById('f-nome').value = titleCase(clientName);
   if (phoneDigits) document.getElementById('f-telefone').value = formatPhoneString(phoneDigits);
   if (address) document.getElementById('f-endereco').value = titleCase(address);
+  if (numeroCasa && document.getElementById('f-numero')) document.getElementById('f-numero').value = numeroCasa;
   if (service) document.getElementById('f-aparelho').value = titleCase(service);
+  if (visitDateYmd && document.getElementById('f-data-visita')) document.getElementById('f-data-visita').value = visitDateYmd;
+  if (visitTimeHm && document.getElementById('f-hora-visita')) document.getElementById('f-hora-visita').value = visitTimeHm;
+  if (cepDigits && document.getElementById('f-cep')) {
+    document.getElementById('f-cep').value = formatCepMask(cepDigits);
+    lookupCep(cepDigits, true);
+  }
 
   renderItemRows();
   showToast('Orçamento preenchido por voz com sucesso!');
