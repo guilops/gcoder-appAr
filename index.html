@@ -4262,7 +4262,7 @@ async function adminDeleteUser(id, username) {
 }
 
 function buildCredentialsMessage(name, username, password) {
-  const appUrl = 'https://guilops.github.io/gcoder-appAr/';
+  const appUrl = 'https://arnoprecocerto.top/';
   return `Olá ${name}! 🎉\n\nSeu *Acesso Vitalício* ao *Ar no Preço Certo* foi liberado!\n\n🔗 *Link do App:* ${appUrl}\n👤 *Usuário:* ${username}\n🔑 *Senha:* ${password}\n\n_Dica: Cada licença funciona em 1 aparelho conectado por vez._`;
 }
 
@@ -4302,6 +4302,7 @@ let voiceSessionCounter = 0;
 let activeVoiceSessionId = 0;
 let voiceStopTimer = null;
 let voiceStartWatchdog = null;
+let voiceEndTimer = null;
 let iosForceSingleUtterance = false;
 let discardVoiceOnEnd = false;
 
@@ -4327,6 +4328,7 @@ function detachRecognition(rec) {
 function clearVoiceTimers() {
   if (voiceStopTimer) { clearTimeout(voiceStopTimer); voiceStopTimer = null; }
   if (voiceStartWatchdog) { clearTimeout(voiceStartWatchdog); voiceStartWatchdog = null; }
+  if (voiceEndTimer) { clearTimeout(voiceEndTimer); voiceEndTimer = null; }
 }
 
 function resetVoiceUIIdle() {
@@ -4447,7 +4449,9 @@ async function startVoice() {
   try {
     const rec = new SpeechConstructor();
     rec.lang = 'pt-BR';
-    rec.continuous = IS_IOS ? !iosForceSingleUtterance : true;
+    // Safari/iOS perde resultados quando uma instância contínua é reutilizada.
+    // Cada toque representa uma frase/correção, então uma sessão única é mais confiável.
+    rec.continuous = IS_IOS ? false : true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
@@ -4547,7 +4551,17 @@ async function startVoice() {
     };
 
     rec.onend = function() {
-      finishSession();
+      // No iPhone, o último onresult pode chegar logo depois do onend.
+      // Aguarda a entrega final antes de limpar a instância e interpretar o texto.
+      if (IS_IOS) {
+        if (voiceEndTimer) clearTimeout(voiceEndTimer);
+        voiceEndTimer = setTimeout(() => {
+          voiceEndTimer = null;
+          finishSession();
+        }, 900);
+      } else {
+        finishSession();
+      }
     };
 
     recognition = rec;
@@ -4599,7 +4613,7 @@ function stopVoice() {
       recInstance.stop();
     } catch {}
     // No iOS, onend pode levar ~1s para entregar o resultado final; aguarda sem chamar abort()
-    const waitMs = IS_IOS ? 2200 : 1000;
+    const waitMs = IS_IOS ? 3200 : 1000;
     voiceStopTimer = setTimeout(() => {
       if (sid !== activeVoiceSessionId || !isVoiceStopping) return;
       isVoiceStopping = false;
