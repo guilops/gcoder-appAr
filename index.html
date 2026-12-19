@@ -402,6 +402,17 @@
         </button>
 
         <!-- Opção: Sair / Trocar Usuário -->
+        <button onclick="toggleSideMenu(); openView('suporte');" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-semibold text-sm transition">
+          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div class="text-left flex-1">
+            <p class="font-bold text-slate-800 text-sm">Suporte</p>
+            <p class="text-[11px] text-slate-400">Ajuda, sugestão ou reclamação</p>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+        </button>
+
         <button onclick="toggleSideMenu(); logoutUser();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-semibold text-sm transition">
           <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -644,12 +655,6 @@
           <h2 class="text-lg font-extrabold text-slate-800">Dados cadastrais</h2>
           <p class="text-xs text-slate-500">Aparece no cabeçalho do PDF e nos orçamentos</p>
         </div>
-        <button onclick="openView('pagamento')" class="ml-auto text-brand-600 text-xs font-bold flex items-center gap-1 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-100">
-          <i class="fa-solid fa-credit-card"></i> Pix/Cartão
-        </button>
-        <button onclick="openView('servicos')" class="text-brand-600 text-xs font-bold flex items-center gap-1 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-100">
-          <i class="fa-solid fa-wrench"></i> Serviços
-        </button>
       </div>
 
       <!-- Logo preview -->
@@ -702,6 +707,48 @@
     </div>
 
     <!-- ===== VIEW: PIX, CARTÃO E CONDIÇÕES ===== -->
+    <div id="view-suporte" class="hidden p-4 space-y-4 fade-up">
+      <div class="flex items-center gap-3">
+        <button onclick="goBack()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-slate-600">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">Suporte</h2>
+          <p class="text-xs text-slate-500">Fale agora conosco</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-comments text-lg"></i>
+          </div>
+          <div>
+            <p class="font-extrabold text-slate-800">Precisa de ajuda ou quer falar conosco?</p>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Envie uma sugestão, dúvida, reclamação ou conte o que aconteceu. Nossa equipe vai receber sua mensagem.</p>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="support-topic" class="text-xs font-bold text-slate-600">Assunto</label>
+          <select id="support-topic" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm text-slate-700 focus:outline-none focus:border-brand-500">
+            <option value="Ajuda com o app">Preciso de ajuda</option>
+            <option value="Sugestão">Sugestão</option>
+            <option value="Dúvida">Dúvida</option>
+            <option value="Reclamação">Reclamação</option>
+            <option value="Outro">Outro assunto</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="support-message" class="text-xs font-bold text-slate-600">Mensagem</label>
+          <textarea id="support-message" rows="6" maxlength="2000" placeholder="Escreva aqui como podemos ajudar..." class="w-full resize-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm text-slate-700 focus:outline-none focus:border-brand-500 placeholder:text-slate-300"></textarea>
+        </div>
+        <button onclick="sendSupportEmail()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-brand-600/25 text-sm transition active:scale-95 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i> Enviar mensagem
+        </button>
+        <p class="text-[11px] text-center text-slate-400">Ao tocar em enviar, o aplicativo de e-mail do aparelho será aberto.</p>
+      </div>
+    </div>
+
     <div id="view-pagamento" class="hidden p-4 space-y-4 fade-up">
       <div class="flex items-center gap-3">
         <button onclick="goBack()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-slate-600">
@@ -883,6 +930,7 @@
           <div class="space-y-2">
             <input id="act-name" type="text" placeholder="Seu nome completo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
             <input id="act-phone" type="tel" oninput="maskPhone(this)" placeholder="Seu WhatsApp com DDD (ex: (11) 99999-9999)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
+            <input id="act-email" type="email" placeholder="Seu e-mail" autocomplete="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
             <input id="act-username" type="text" placeholder="Usuário desejado (opcional, ex: joao.clima)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-emerald-500">
           </div>
           <button type="button" onclick="createActivationRequest()" id="btn-gen-act" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
@@ -1035,11 +1083,14 @@
       </div>
 
       <!-- Tab: Pedidos Pix -->
-      <div id="adm-panel-requests" class="space-y-2.5"></div>
+      <div id="adm-panel-requests" class="space-y-2.5">
+        <input id="adm-request-search" type="search" oninput="renderAdminRequests()" placeholder="Pesquisar pedido por nome, WhatsApp, e-mail ou usuário..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-brand-500">
+        <div id="adm-request-results" class="space-y-2.5"></div>
+      </div>
 
       <!-- Tab: Usuários & Sessões -->
       <div id="adm-panel-users" class="hidden space-y-3">
-        <input id="adm-user-search" type="text" oninput="renderAdminUsers()" placeholder="Buscar por nome, usuário ou telefone..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-brand-500">
+        <input id="adm-user-search" type="text" oninput="renderAdminUsers()" placeholder="Buscar por nome, usuário, telefone ou e-mail..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-brand-500">
         <div id="adm-users-list" class="space-y-2.5"></div>
       </div>
 
@@ -1048,6 +1099,7 @@
         <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Criar Usuário Vitalício Manual</p>
         <input id="adm-c-name" type="text" placeholder="Nome completo do cliente *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
         <input id="adm-c-phone" type="tel" oninput="maskPhone(this)" placeholder="WhatsApp com DDD" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
+        <input id="adm-c-email" type="email" placeholder="E-mail do cliente" autocomplete="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
         <input id="adm-c-user" type="text" placeholder="Usuário (deixe vazio p/ gerar automático)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
         <div class="flex gap-2">
           <input id="adm-c-pass" type="text" placeholder="Senha (vazio = gera forte)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-500">
@@ -1609,6 +1661,7 @@ async function apiViaSupabase(url, options = {}) {
     return callSupabaseRpc('ar_create_activation_request', {
       p_customer_name: body.customerName || '',
       p_customer_phone: body.customerPhone || '',
+      p_customer_email: body.customerEmail || '',
       p_desired_username: body.desiredUsername || ''
     });
   }
@@ -1649,6 +1702,7 @@ async function apiViaSupabase(url, options = {}) {
       p_token: authToken,
       p_full_name: body.fullName || '',
       p_phone: body.phone || '',
+      p_email: body.email || '',
       p_username: body.username || '',
       p_password: body.password || '',
       p_role: body.role || 'user'
@@ -1657,6 +1711,18 @@ async function apiViaSupabase(url, options = {}) {
 
   m = pathOnly.match(/^\/api\/admin\/users\/(\d+)\/disconnect$/);
   if (m && method === 'POST') return callSupabaseRpc('ar_admin_disconnect_user', { p_token: authToken, p_user_id: parseInt(m[1], 10) });
+
+  m = pathOnly.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (m && method === 'PUT') {
+    return callSupabaseRpc('ar_admin_update_user', {
+      p_token: authToken,
+      p_user_id: parseInt(m[1], 10),
+      p_full_name: body.fullName || '',
+      p_username: body.username || '',
+      p_phone: body.phone || '',
+      p_email: body.email || ''
+    });
+  }
 
   m = pathOnly.match(/^\/api\/admin\/users\/(\d+)\/reset-password$/);
   if (m && method === 'POST') {
@@ -2151,6 +2217,25 @@ function openViewFromLogin(viewName) {
   openView(viewName);
 }
 
+function sendSupportEmail() {
+  const messageEl = document.getElementById('support-message');
+  const topicEl = document.getElementById('support-topic');
+  const message = (messageEl?.value || '').trim();
+  const topic = topicEl?.value || 'Ajuda com o app';
+  if (!message) {
+    showToast('Escreva uma mensagem antes de enviar.');
+    messageEl?.focus();
+    return;
+  }
+  const name = perfil.nome || currentUser?.fullName || 'Usuário do app';
+  const username = currentUser?.username || 'não informado';
+  const subject = `[Ar no Preço Certo] ${topic}`;
+  const body = `Nome: ${name}\nUsuário: ${username}\nAssunto: ${topic}\n\n${message}`;
+  const recipient = ['guilhermelopes_dev', 'hotmail.com'].join('@');
+  window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  showToast('Abrindo seu aplicativo de e-mail...');
+}
+
 // ===================== LICENÇA & ATIVAÇÃO AUTOMATIZADA =====================
 function copiarPixChave() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2193,21 +2278,24 @@ function restoreSavedActivationRequest() {
 async function createActivationRequest() {
   const nameEl = document.getElementById('act-name');
   const phoneEl = document.getElementById('act-phone');
+  const emailEl = document.getElementById('act-email');
   const userEl = document.getElementById('act-username');
   const btn = document.getElementById('btn-gen-act');
 
   const customerName = (nameEl ? nameEl.value : '').trim();
   const customerPhone = (phoneEl ? phoneEl.value : '').trim();
+  const customerEmail = (emailEl ? emailEl.value : '').trim();
   const desiredUsername = (userEl ? userEl.value : '').trim();
 
   if (customerName.length < 2) { showToast('Informe seu nome completo'); return; }
   if (digits(customerPhone).length < 10) { showToast('Informe seu WhatsApp com DDD'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) { showToast('Informe um e-mail válido'); return; }
 
   if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
   try {
     const res = await apiFetch('/api/activation-requests', {
       method: 'POST',
-      body: JSON.stringify({ customerName, customerPhone, desiredUsername })
+      body: JSON.stringify({ customerName, customerPhone, customerEmail, desiredUsername })
     });
     activeActivationRequest = {
       requestCode: res.requestCode,
@@ -2474,7 +2562,7 @@ function openView(v) {
   }
   previousView = currentView;
   currentView = v;
-  ['orcamentos','meus-dados','pagamento','servicos','licenca','admin'].forEach(id => {
+  ['orcamentos','meus-dados','pagamento','servicos','licenca','admin','suporte'].forEach(id => {
     const el = document.getElementById('view-' + id);
     if (el) el.classList.add('hidden');
   });
@@ -4074,13 +4162,20 @@ async function loadAdminDashboard() {
 }
 
 function renderAdminRequests() {
-  const container = document.getElementById('adm-panel-requests');
+  const container = document.getElementById('adm-request-results');
   if (!container) return;
   if (adminRequestsCache.length === 0) {
     container.innerHTML = emptyState('Nenhum pedido de ativação ainda');
     return;
   }
-  container.innerHTML = adminRequestsCache.map(r => {
+  const q = (document.getElementById('adm-request-search')?.value || '').trim().toLowerCase();
+  const filtered = adminRequestsCache.filter(r => !q || [r.customerName, r.customerPhone, r.customerEmail, r.desiredUsername, r.requestCode]
+    .some(value => String(value || '').toLowerCase().includes(q)));
+  if (filtered.length === 0) {
+    container.innerHTML = emptyState('Nenhum pedido encontrado');
+    return;
+  }
+  container.innerHTML = filtered.map(r => {
     const statusBadge = r.status === 'pending'
       ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Pendente</span>'
       : r.status === 'approved'
@@ -4098,6 +4193,8 @@ function renderAdminRequests() {
         </div>
         <div>
           <p class="font-bold text-slate-800 text-sm">${esc(r.customerName)}</p>
+          <p class="text-[11px] text-slate-400 mt-1"><i class="fa-regular fa-calendar mr-1"></i>Solicitado em ${formatDateTimeBR(r.createdAt)}</p>
+          ${r.customerEmail ? `<p class="text-xs text-slate-500">${esc(r.customerEmail)}</p>` : ''}
           <p class="text-xs text-slate-500">${esc(r.customerPhone)}${r.desiredUsername ? ' • desejado: @' + esc(r.desiredUsername) : ''}</p>
         </div>
         ${r.status === 'pending' ? `
@@ -4158,7 +4255,8 @@ function renderAdminUsers() {
     !q ||
     u.username.toLowerCase().includes(q) ||
     (u.fullName || '').toLowerCase().includes(q) ||
-    (u.phone || '').toLowerCase().includes(q)
+    (u.phone || '').toLowerCase().includes(q) ||
+    (u.email || '').toLowerCase().includes(q)
   );
   if (filtered.length === 0) {
     container.innerHTML = emptyState('Nenhum usuário encontrado');
@@ -4183,8 +4281,10 @@ function renderAdminUsers() {
           </span>
         </div>
       </div>
+      ${u.email ? `<p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-envelope mr-1"></i>${esc(u.email)}</p>` : ''}
       ${u.activeDeviceLabel ? `<p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg px-2.5 py-1"><i class="fa-solid fa-mobile-screen mr-1 text-brand-600"></i> ${esc(u.activeDeviceLabel)}</p>` : ''}
       <div class="flex flex-wrap gap-1.5 pt-1">
+        <button onclick="adminEditUser(${u.id}, '${esc(u.fullName || u.username)}', '${esc(u.username)}', '${esc(u.phone || '')}', '${esc(u.email || '')}')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 border border-brand-100 text-brand-700 text-[11px] font-bold">Editar dados</button>
         ${u.hasActiveSession ? `<button onclick="adminDisconnectUser(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">Desconectar Sessão</button>` : ''}
         <button onclick="adminResetPassword(${u.id}, '${esc(u.fullName || u.username)}', '${esc(u.phone || '')}', '${esc(u.username)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Nova Senha</button>
         ${u.role !== 'admin' ? `
@@ -4206,16 +4306,18 @@ function fillRandomAdminPassword() {
 async function adminCreateUser() {
   const fullName = document.getElementById('adm-c-name').value.trim();
   const phone = document.getElementById('adm-c-phone').value.trim();
+  const email = document.getElementById('adm-c-email').value.trim();
   const username = document.getElementById('adm-c-user').value.trim();
   const password = document.getElementById('adm-c-pass').value.trim();
   if (!fullName) { showToast('Informe o nome do cliente'); return; }
   try {
     const res = await apiFetch('/api/admin/users', {
       method: 'POST',
-      body: JSON.stringify({ fullName, phone, username, password })
+      body: JSON.stringify({ fullName, phone, email, username, password })
     });
     document.getElementById('adm-c-name').value = '';
     document.getElementById('adm-c-phone').value = '';
+    document.getElementById('adm-c-email').value = '';
     document.getElementById('adm-c-user').value = '';
     document.getElementById('adm-c-pass').value = '';
     showAdminGeneratedCreds(fullName, phone, res.credentials.username, res.credentials.password);
@@ -4224,6 +4326,25 @@ async function adminCreateUser() {
   } catch (err) {
     showToast(err.message);
   }
+}
+
+async function adminEditUser(id, currentName, currentUsername, currentPhone, currentEmail) {
+  const fullName = prompt('Nome completo:', currentName);
+  if (fullName === null) return;
+  const username = prompt('Usuário de login:', currentUsername);
+  if (username === null) return;
+  const phone = prompt('WhatsApp:', currentPhone);
+  if (phone === null) return;
+  const email = prompt('E-mail:', currentEmail);
+  if (email === null) return;
+  try {
+    await apiFetch(`/api/admin/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ fullName, username, phone, email })
+    });
+    await loadAdminDashboard();
+    showToast('Dados do usuário atualizados.');
+  } catch (err) { showToast(err.message); }
 }
 
 async function adminDisconnectUser(id) {
@@ -4884,6 +5005,11 @@ function formatDate(iso) {
   return new Date(iso).toLocaleDateString('pt-BR');
 }
 
+function formatDateTimeBR(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
 function genId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
@@ -5120,7 +5246,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewParam = params.get('view');
     const actionParam = params.get('action');
     const sharedText = [params.get('title'), params.get('text'), params.get('url')].filter(Boolean).join(' ').trim();
-    if (viewParam && ['orcamentos','meus-dados','pagamento','servicos','licenca'].includes(viewParam)) {
+    if (viewParam && ['orcamentos','meus-dados','pagamento','servicos','licenca','suporte'].includes(viewParam)) {
       if (viewParam === 'licenca') openViewFromLogin('licenca');
       else setTimeout(() => { if (authMode !== 'none') openView(viewParam); }, 300);
     } else if (actionParam === 'novo' && typeof openCreateSheet === 'function') {

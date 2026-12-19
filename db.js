@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE,
   full_name TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT 'user',
   plan TEXT NOT NULL DEFAULT 'vitalicio',
   password_hash TEXT NOT NULL,
@@ -63,6 +64,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users (LOWER(email)) WHERE email <> '';
 
 CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username));
 
@@ -72,6 +75,7 @@ CREATE TABLE IF NOT EXISTS activation_requests (
   claim_secret TEXT NOT NULL,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
+  customer_email TEXT NOT NULL DEFAULT '',
   desired_username TEXT NOT NULL DEFAULT '',
   pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 19.90,
   status TEXT NOT NULL DEFAULT 'pending',
@@ -83,6 +87,7 @@ CREATE TABLE IF NOT EXISTS activation_requests (
 );
 
 CREATE INDEX IF NOT EXISTS idx_activation_requests_status ON activation_requests (status, created_at DESC);
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS customer_email TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS user_workspaces (
   user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   username TEXT NOT NULL UNIQUE,
   full_name TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT 'user', -- 'user' | 'admin'
   plan TEXT NOT NULL DEFAULT 'vitalicio',
   password_hash TEXT NOT NULL,
@@ -26,6 +27,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_users_username_lower ON public.users (LOWER(username));
@@ -37,6 +40,7 @@ CREATE TABLE IF NOT EXISTS public.activation_requests (
   claim_secret TEXT NOT NULL,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
+  customer_email TEXT NOT NULL DEFAULT '',
   desired_username TEXT NOT NULL DEFAULT '',
   pix_amount NUMERIC(10, 2) NOT NULL DEFAULT 19.90,
   status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'approved' | 'rejected'
@@ -46,6 +50,8 @@ CREATE TABLE IF NOT EXISTS public.activation_requests (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   approved_at TIMESTAMPTZ
 );
+
+ALTER TABLE public.activation_requests ADD COLUMN IF NOT EXISTS customer_email TEXT NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_activation_requests_status ON public.activation_requests (status, created_at DESC);
 
@@ -108,6 +114,7 @@ BEGIN
     'username', u.username,
     'fullName', COALESCE(u.full_name, ''),
     'phone', COALESCE(u.phone, ''),
+    'email', COALESCE(u.email, ''),
     'role', u.role,
     'plan', COALESCE(u.plan, 'vitalicio'),
     'mustChangePassword', COALESCE(u.must_change_password, FALSE),
@@ -500,9 +507,11 @@ $$;
 
 -- 6. ATIVAÇÃO AUTOMATIZADA VIA PIX (R$ 19,90 PROMOÇÃO LIMITADA • CPF 42298943842 • GUILHERME LOPES)
 
+DROP FUNCTION IF EXISTS public.ar_create_activation_request(TEXT, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.ar_create_activation_request(
   p_customer_name TEXT,
   p_customer_phone TEXT,
+  p_customer_email TEXT,
   p_desired_username TEXT DEFAULT ''
 )
 RETURNS JSONB
@@ -513,6 +522,7 @@ AS $$
 DECLARE
   v_name TEXT := trim(COALESCE(p_customer_name, ''));
   v_phone TEXT := trim(COALESCE(p_customer_phone, ''));
+  v_email TEXT := lower(trim(COALESCE(p_customer_email, '')));
   v_desired TEXT := regexp_replace(lower(trim(COALESCE(p_desired_username, ''))), '[^a-z0-9._-]', '', 'g');
   v_chars TEXT := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   v_code TEXT;
@@ -528,6 +538,15 @@ BEGIN
   IF length(regexp_replace(v_phone, '\D', '', 'g')) < 10 THEN
     RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'Informe seu WhatsApp com DDD.');
   END IF;
+  IF v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'Informe um e-mail válido.');
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.users WHERE LOWER(username) = v_desired OR LOWER(email) = v_email OR regexp_replace(phone, '\D', '', 'g') = regexp_replace(v_phone, '\D', '', 'g')) THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 409, 'message', 'Usuário, e-mail ou WhatsApp já cadastrado.');
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.activation_requests WHERE status = 'pending' AND ((v_desired <> '' AND LOWER(desired_username) = v_desired) OR LOWER(customer_email) = v_email OR regexp_replace(customer_phone, '\D', '', 'g') = regexp_replace(v_phone, '\D', '', 'g'))) THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 409, 'message', 'Já existe um pedido pendente com estes dados.');
+  END IF;
 
   FOR i IN 1..10 LOOP
     v_bytes := extensions.gen_random_bytes(5);
@@ -539,8 +558,8 @@ BEGIN
     EXIT WHEN NOT v_exists;
   END LOOP;
 
-  INSERT INTO public.activation_requests (request_code, claim_secret, customer_name, customer_phone, desired_username, pix_amount, status)
-  VALUES (v_code, v_secret, v_name, v_phone, v_desired, 19.90, 'pending');
+  INSERT INTO public.activation_requests (request_code, claim_secret, customer_name, customer_phone, customer_email, desired_username, pix_amount, status)
+  VALUES (v_code, v_secret, v_name, v_phone, v_email, v_desired, 19.90, 'pending');
 
   RETURN jsonb_build_object(
     'ok', TRUE,
@@ -674,6 +693,7 @@ BEGIN
       'requestCode', r.request_code,
       'customerName', r.customer_name,
       'customerPhone', r.customer_phone,
+      'customerEmail', r.customer_email,
       'desiredUsername', r.desired_username,
       'pixAmount', r.pix_amount,
       'status', r.status,
@@ -755,9 +775,9 @@ BEGIN
     v_final_pass := public._ar_gen_password();
   END IF;
 
-  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active, activation_code)
+  INSERT INTO public.users (username, full_name, phone, email, role, plan, password_hash, must_change_password, is_active, activation_code)
   VALUES (
-    v_final_user, v_req.customer_name, v_req.customer_phone, 'user', 'vitalicio',
+    v_final_user, v_req.customer_name, v_req.customer_phone, v_req.customer_email, 'user', 'vitalicio',
     extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, TRUE, v_req.request_code
   )
   RETURNING * INTO v_new_user;
@@ -822,10 +842,12 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.ar_admin_create_user(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.ar_admin_create_user(
   p_token TEXT,
   p_full_name TEXT,
   p_phone TEXT DEFAULT '',
+  p_email TEXT DEFAULT '',
   p_username TEXT DEFAULT '',
   p_password TEXT DEFAULT '',
   p_role TEXT DEFAULT 'user'
@@ -838,6 +860,7 @@ AS $$
 DECLARE
   v_admin public.users;
   v_name TEXT := trim(COALESCE(p_full_name, ''));
+  v_email TEXT := lower(trim(COALESCE(p_email, '')));
   v_raw_user TEXT := lower(trim(COALESCE(p_username, '')));
   v_raw_pass TEXT := trim(COALESCE(p_password, ''));
   v_final_user TEXT;
@@ -853,23 +876,62 @@ BEGIN
     RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'Informe o nome do cliente.');
   END IF;
 
+  IF length(regexp_replace(COALESCE(p_phone, ''), '\D', '', 'g')) < 10 OR v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'WhatsApp ou e-mail inválido.');
+  END IF;
   v_final_user := CASE WHEN v_raw_user <> '' THEN v_raw_user ELSE public._ar_find_username(v_name) END;
   IF v_final_user !~ '^[a-z0-9._-]{3,32}$' THEN
     RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'Usuário inválido (3-32 caracteres: letras, números, . _ -).');
   END IF;
-  IF EXISTS(SELECT 1 FROM public.users WHERE LOWER(username) = v_final_user) THEN
+  IF EXISTS(SELECT 1 FROM public.users WHERE LOWER(username) = v_final_user OR LOWER(email) = v_email OR regexp_replace(phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')) THEN
     RETURN jsonb_build_object('ok', FALSE, 'status', 409, 'message', 'Este nome de usuário já existe.');
   END IF;
 
   v_final_pass := CASE WHEN length(v_raw_pass) >= 4 THEN v_raw_pass ELSE public._ar_gen_password() END;
 
-  INSERT INTO public.users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active)
-  VALUES (v_final_user, v_name, trim(COALESCE(p_phone, '')), v_role, 'vitalicio', extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, TRUE)
+  INSERT INTO public.users (username, full_name, phone, email, role, plan, password_hash, must_change_password, is_active)
+  VALUES (v_final_user, v_name, trim(COALESCE(p_phone, '')), v_email, v_role, 'vitalicio', extensions.crypt(v_final_pass, extensions.gen_salt('bf', 10)), TRUE, TRUE)
   RETURNING * INTO v_new;
 
   INSERT INTO public.user_workspaces (user_id) VALUES (v_new.id) ON CONFLICT (user_id) DO NOTHING;
 
   RETURN jsonb_build_object('ok', TRUE, 'user', public._ar_sanitize_user(v_new), 'credentials', jsonb_build_object('username', v_final_user, 'password', v_final_pass));
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.ar_admin_update_user(
+  p_token TEXT,
+  p_user_id BIGINT,
+  p_full_name TEXT,
+  p_username TEXT,
+  p_phone TEXT,
+  p_email TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions, pg_temp
+AS $$
+DECLARE
+  v_admin public.users;
+  v_name TEXT := trim(COALESCE(p_full_name, ''));
+  v_user TEXT := lower(trim(COALESCE(p_username, '')));
+  v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '\D', '', 'g');
+  v_email TEXT := lower(trim(COALESCE(p_email, '')));
+  v_updated public.users;
+BEGIN
+  SELECT * INTO v_admin FROM public.users WHERE active_session_id = p_token AND is_active = TRUE AND role = 'admin' LIMIT 1;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', FALSE, 'status', 403, 'message', 'Acesso restrito.'); END IF;
+  IF v_name = '' OR v_user !~ '^[a-z0-9._-]{3,32}$' OR length(v_phone) < 10 OR v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 400, 'message', 'Dados inválidos.');
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.users WHERE id <> p_user_id AND (LOWER(username) = v_user OR LOWER(email) = v_email OR regexp_replace(phone, '\D', '', 'g') = v_phone)) THEN
+    RETURN jsonb_build_object('ok', FALSE, 'status', 409, 'message', 'Usuário, e-mail ou WhatsApp já cadastrado.');
+  END IF;
+  UPDATE public.users SET full_name = v_name, username = v_user, phone = v_phone, email = v_email, updated_at = NOW()
+  WHERE id = p_user_id RETURNING * INTO v_updated;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', FALSE, 'status', 404, 'message', 'Usuário não encontrado.'); END IF;
+  RETURN jsonb_build_object('ok', TRUE, 'user', public._ar_sanitize_user(v_updated));
 END;
 $$;
 
@@ -990,14 +1052,15 @@ REVOKE EXECUTE ON FUNCTION public.ar_change_password(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_logout(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_get_workspace(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_save_workspace(TEXT, JSONB, JSONB, JSONB, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.ar_create_activation_request(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.ar_create_activation_request(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_check_activation_status(TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_overview(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_requests(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_approve_request(TEXT, BIGINT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_reject_request(TEXT, BIGINT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_users(TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.ar_admin_create_user(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.ar_admin_create_user(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.ar_admin_update_user(TEXT, BIGINT, TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_disconnect_user(TEXT, BIGINT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_reset_password(TEXT, BIGINT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.ar_admin_toggle_active(TEXT, BIGINT) FROM PUBLIC;
@@ -1012,14 +1075,15 @@ GRANT EXECUTE ON FUNCTION public.ar_change_password(TEXT, TEXT) TO anon, authent
 GRANT EXECUTE ON FUNCTION public.ar_logout(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_get_workspace(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_save_workspace(TEXT, JSONB, JSONB, JSONB, JSONB) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ar_create_activation_request(TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ar_create_activation_request(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_check_activation_status(TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_overview(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_requests(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_approve_request(TEXT, BIGINT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_reject_request(TEXT, BIGINT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_users(TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ar_admin_create_user(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ar_admin_create_user(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ar_admin_update_user(TEXT, BIGINT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_disconnect_user(TEXT, BIGINT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_reset_password(TEXT, BIGINT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ar_admin_toggle_active(TEXT, BIGINT) TO anon, authenticated;

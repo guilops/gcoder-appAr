@@ -75,6 +75,20 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || '';
 }
 
+function normalizeEmail(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function normalizePhoneDigits(value) {
+  let phone = String(value || '').replace(/\D/g, '');
+  while (phone.startsWith('55') && phone.length > 11) phone = phone.slice(2);
+  return phone;
+}
+
+function validateEmail(email) {
+  return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 function sanitizeUser(row) {
   const lockMinutes = getSessionLockMinutes();
   const lastSeenMs = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
@@ -89,6 +103,7 @@ function sanitizeUser(row) {
     username: row.username,
     fullName: row.full_name || '',
     phone: row.phone || '',
+    email: row.email || '',
     role: row.role,
     plan: row.plan || 'vitalicio',
     mustChangePassword: Boolean(row.must_change_password),
@@ -465,7 +480,8 @@ app.post('/api/activation-requests', async (req, res) => {
   try {
     const db = await ensureDatabase();
     const customerName = String(req.body.customerName || '').trim();
-    const customerPhone = String(req.body.customerPhone || '').trim();
+    const customerPhone = normalizePhoneDigits(req.body.customerPhone || '');
+    const customerEmail = normalizeEmail(req.body.customerEmail || '');
     const desiredUsername = String(req.body.desiredUsername || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
 
     if (customerName.length < 2) {
@@ -473,6 +489,30 @@ app.post('/api/activation-requests', async (req, res) => {
     }
     if (customerPhone.replace(/\D/g, '').length < 10) {
       return res.status(400).json({ message: 'Informe seu WhatsApp com DDD.' });
+    }
+    if (!validateEmail(customerEmail)) {
+      return res.status(400).json({ message: 'Informe um e-mail válido.' });
+    }
+    const duplicate = await db.query(
+      `SELECT username, email, phone FROM users
+       WHERE LOWER(username) = LOWER($1) OR ($2 <> '' AND LOWER(email) = LOWER($2))
+          OR regexp_replace(phone, '\\D', '', 'g') = $3
+       LIMIT 1`,
+      [desiredUsername, customerEmail, customerPhone]
+    );
+    if (duplicate.rowCount > 0) {
+      const d = duplicate.rows[0];
+      return res.status(409).json({ message: d.username && d.username.toLowerCase() === desiredUsername ? 'Este usuário já existe.' : d.email && d.email.toLowerCase() === customerEmail ? 'Este e-mail já está cadastrado.' : 'Este WhatsApp já está cadastrado.' });
+    }
+
+    const pendingDuplicate = await db.query(
+      `SELECT id FROM activation_requests
+       WHERE status = 'pending' AND (($1 <> '' AND LOWER(desired_username) = LOWER($1)) OR LOWER(customer_email) = LOWER($2)
+          OR regexp_replace(customer_phone, '\\D', '', 'g') = $3) LIMIT 1`,
+      [desiredUsername, customerEmail, customerPhone]
+    );
+    if (pendingDuplicate.rowCount > 0) {
+      return res.status(409).json({ message: 'Já existe um pedido pendente com este usuário, e-mail ou WhatsApp.' });
     }
 
     let requestCode = generateRequestCode();
@@ -485,9 +525,9 @@ app.post('/api/activation-requests', async (req, res) => {
     const claimSecret = crypto.randomBytes(16).toString('hex');
 
     await db.query(
-      `INSERT INTO activation_requests (request_code, claim_secret, customer_name, customer_phone, desired_username, pix_amount, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
-      [requestCode, claimSecret, customerName, customerPhone, desiredUsername, LIFETIME_PRICE]
+      `INSERT INTO activation_requests (request_code, claim_secret, customer_name, customer_phone, customer_email, desired_username, pix_amount, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
+      [requestCode, claimSecret, customerName, customerPhone, customerEmail, desiredUsername, LIFETIME_PRICE]
     );
 
     return res.status(201).json({
@@ -597,6 +637,7 @@ app.get('/api/admin/requests', requireAuth, requireAdmin, async (req, res) => {
       requestCode: r.request_code,
       customerName: r.customer_name,
       customerPhone: r.customer_phone,
+      customerEmail: r.customer_email || '',
       desiredUsername: r.desired_username,
       pixAmount: Number(r.pix_amount),
       status: r.status,
@@ -663,10 +704,10 @@ app.post('/api/admin/requests/:id/approve', requireAuth, requireAdmin, async (re
     const passwordHash = hashPassword(finalPassword);
 
     const userIns = await client.query(
-      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active, activation_code)
-       VALUES ($1, $2, $3, 'user', 'vitalicio', $4, TRUE, TRUE, $5)
+      `INSERT INTO users (username, full_name, phone, email, role, plan, password_hash, must_change_password, is_active, activation_code)
+       VALUES ($1, $2, $3, $4, 'user', 'vitalicio', $5, TRUE, TRUE, $6)
        RETURNING *`,
-      [finalUsername, ar.customer_name, ar.customer_phone, passwordHash, ar.request_code]
+      [finalUsername, ar.customer_name, ar.customer_phone, ar.customer_email || '', passwordHash, ar.request_code]
     );
 
     await client.query(
@@ -728,7 +769,8 @@ app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
 app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
   try {
     const fullName = String(req.body.fullName || '').trim();
-    const phone = String(req.body.phone || '').trim();
+    const phone = normalizePhoneDigits(req.body.phone || '');
+    const email = normalizeEmail(req.body.email || '');
     const rawUser = String(req.body.username || '').trim().toLowerCase();
     const rawPass = String(req.body.password || '').trim();
     const role = req.body.role === 'admin' ? 'admin' : 'user';
@@ -736,23 +778,30 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
     if (!fullName) {
       return res.status(400).json({ message: 'Informe o nome do cliente.' });
     }
+    if (phone.length < 10) return res.status(400).json({ message: 'Informe um WhatsApp válido com DDD.' });
+    if (!validateEmail(email)) return res.status(400).json({ message: 'Informe um e-mail válido.' });
 
     const username = rawUser || await findAvailableUsername(req.db, fullName);
     if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
       return res.status(400).json({ message: 'Usuário inválido (3-32 caracteres: letras, números, . _ -).' });
     }
 
-    const dup = await req.db.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [username]);
+    const dup = await req.db.query(
+      `SELECT id, username, email, phone FROM users
+       WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2)
+          OR regexp_replace(phone, '\\D', '', 'g') = $3 LIMIT 1`,
+      [username, email, phone]
+    );
     if (dup.rowCount > 0) {
       return res.status(409).json({ message: 'Este nome de usuário já existe.' });
     }
 
     const password = rawPass.length >= 4 ? rawPass : generateReadablePassword();
     const inserted = await req.db.query(
-      `INSERT INTO users (username, full_name, phone, role, plan, password_hash, must_change_password, is_active)
-       VALUES ($1, $2, $3, $4, 'vitalicio', $5, TRUE, TRUE)
+      `INSERT INTO users (username, full_name, phone, email, role, plan, password_hash, must_change_password, is_active)
+       VALUES ($1, $2, $3, $4, $5, 'vitalicio', $6, TRUE, TRUE)
        RETURNING *`,
-      [username, fullName, phone, role, hashPassword(password)]
+      [username, fullName, phone, email, role, hashPassword(password)]
     );
 
     await req.db.query(
@@ -764,6 +813,41 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
       user: sanitizeUser(inserted.rows[0]),
       credentials: { username, password }
     });
+  } catch (err) {
+    return dbErrorResponse(res, err);
+  }
+});
+
+app.put('/api/admin/users/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const fullName = String(req.body.fullName || '').trim();
+    const username = String(req.body.username || '').trim().toLowerCase();
+    const phone = normalizePhoneDigits(req.body.phone || '');
+    const email = normalizeEmail(req.body.email || '');
+    if (!Number.isFinite(userId) || !fullName || !/^[a-z0-9._-]{3,32}$/.test(username)) {
+      return res.status(400).json({ message: 'Nome ou usuário inválido.' });
+    }
+    if (phone.length < 10) return res.status(400).json({ message: 'Informe um WhatsApp válido com DDD.' });
+    if (!validateEmail(email)) return res.status(400).json({ message: 'Informe um e-mail válido.' });
+    const dup = await req.db.query(
+      `SELECT id, username, email, phone FROM users
+       WHERE id <> $1 AND (LOWER(username) = LOWER($2) OR LOWER(email) = LOWER($3)
+          OR regexp_replace(phone, '\\D', '', 'g') = $4) LIMIT 1`,
+      [userId, username, email, phone]
+    );
+    if (dup.rowCount > 0) {
+      const d = dup.rows[0];
+      const message = d.username.toLowerCase() === username ? 'Este usuário já existe.' : d.email.toLowerCase() === email ? 'Este e-mail já está cadastrado.' : 'Este WhatsApp já está cadastrado.';
+      return res.status(409).json({ message });
+    }
+    const result = await req.db.query(
+      `UPDATE users SET full_name = $1, username = $2, phone = $3, email = $4, updated_at = NOW()
+       WHERE id = $5 RETURNING *`,
+      [fullName, username, phone, email, userId]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    return res.json({ ok: true, user: sanitizeUser(result.rows[0]) });
   } catch (err) {
     return dbErrorResponse(res, err);
   }
